@@ -4,7 +4,7 @@ import {
   useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode,
 } from 'react';
-import { CELLS, DIGITS, LEVELS, PEERS, UNITS, box, col, makePuzzle, row } from '@/lib/sudoku';
+import { CELLS, DIGITS, LEVELS, PEERS, UNITS, col, makePuzzle, row } from '@/lib/sudoku';
 import { play, setMuted, startSound } from '@/lib/sound';
 
 type Moment = [values: number[], notes: number[]];
@@ -23,16 +23,20 @@ type Effect = { id: number; from: number; cells: Set<number> };
 /** A brick on its way from the number pad (the `from` rectangle) to box `i`. */
 type Flight = { id: number; i: number; from: DOMRect; dragged: boolean };
 type Drag = {
-  brick: HTMLElement; startX: number; startY: number; centerX: number; centerY: number;
+  brick: HTMLElement; startX: number; startY: number; home: DOMRect; boxes: DOMRect[];
   lift: number; moved: boolean; target: number | null;
 };
 
-const FLIGHT_MS = 520;
+const FLIGHT_MS = 480;
+const DROP_MS = 260; // a dragged brick is already there, so it only has to settle
+const NUDGE_MS = 10_000;
+const BOXES = UNITS.slice(18); // the nine 3x3 boxes
 const wantsCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const GAME_KEY = 'sudoku.game';
 const BEST_KEY = 'sudoku.best';
 const MUTE_KEY = 'sudoku.muted';
+const TIP_KEY = 'sudoku.dragged';
 
 function load<T>(key: string): T | null {
   try {
@@ -88,6 +92,9 @@ export default function Game() {
   const [effect, setEffect] = useState<Effect | null>(null);
   const [canFull, setCanFull] = useState(true);
   const [quiet, setQuiet] = useState(false);
+  const [activity, setActivity] = useState(0); // counts clicks, taps and key presses
+  const [nudge, setNudge] = useState<number | null>(null); // an empty box that glows when nothing happens
+  const [tip, setTip] = useState<'show' | 'done' | null>(null); // shown until the first drag
   const app = useRef<HTMLDivElement>(null);
   const red = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLDivElement>(null);
@@ -95,6 +102,7 @@ export default function Game() {
   const nextId = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const drag = useRef<Drag | null>(null);
+  const cellAt = (i: number) => board.current?.querySelector<HTMLElement>(`[data-i="${i}"]`);
   const skipClick = useRef(false);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [held, setHeld] = useState<number | null>(null); // a lifted number waiting for a box
@@ -121,6 +129,7 @@ export default function Game() {
   useEffect(() => {
     // Puzzles are random and saves live in the browser, so this runs after the server HTML has loaded.
     setBest(load(BEST_KEY) ?? {});
+    setTip(load(TIP_KEY) ? null : 'show');
     setCanFull('requestFullscreen' in document.documentElement);
     const saved = load<GameState>(GAME_KEY);
     if (saved?.sol?.length === 81 && saved.v?.length === 81 && !isSolved(saved)) return begin(saved);
@@ -139,7 +148,7 @@ export default function Game() {
     setMuted(!quiet);
     store(MUTE_KEY, !quiet);
     setQuiet(!quiet);
-    if (quiet) play('fit');
+    if (quiet) play('fit', { digit: 5 });
   }
 
   useEffect(() => {
@@ -173,6 +182,28 @@ export default function Game() {
     return () => clearTimeout(timer);
   }, [solved]);
 
+  useEffect(() => {
+    const bump = () => setActivity((n) => n + 1);
+    addEventListener('pointerdown', bump, true);
+    addEventListener('keydown', bump, true);
+    return () => {
+      removeEventListener('pointerdown', bump, true);
+      removeEventListener('keydown', bump, true);
+    };
+  }, []);
+
+  const values = game?.v; // keeps its identity while the clock ticks
+  const idle = !locked && !dialog && dragging === null;
+  useEffect(() => {
+    setNudge(null);
+    if (!idle || !values) return;
+    const timer = setTimeout(() => {
+      const empty = CELLS.filter((i) => !values[i]);
+      setNudge(empty[Math.floor(Math.random() * empty.length)] ?? null);
+    }, NUDGE_MS);
+    return () => clearTimeout(timer);
+  }, [activity, idle, values]);
+
   function start(level: number) {
     if (busy) return;
     play('level');
@@ -191,10 +222,8 @@ export default function Game() {
   function shake() {
     if (!wantsCalm())
       app.current?.animate(
-        [[0, 0, 0], [-11, 3, -0.6], [12, -3, 0.6], [-10, 2, -0.4], [8, -2, 0], [-5, 1, 0], [3, 0, 0], [0, 0, 0]].map(
-          ([x, y, r]) => ({ transform: `translate(${x}px,${y}px) rotate(${r}deg)` }),
-        ),
-        { duration: 500, id: 'shake' },
+        [0, -7, 7, -5, 4, -2, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+        { duration: 420, id: 'shake' },
       );
     red.current?.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' });
     navigator.vibrate?.([60, 40, 60]);
@@ -204,47 +233,47 @@ export default function Game() {
 
   /** Sends a brick from the pad to its box, then runs `land`. */
   function fly(i: number, d: number, dropped: DOMRect | undefined, land: () => void) {
-    if (!dropped && held === null) play('pick'); // a held or dragged brick was picked up earlier
+    if (!dropped && held === null) play('pick', { digit: d }); // a held or dragged brick was picked up earlier
     const source = pad.current?.children[d - 1]?.firstElementChild;
     if (wantsCalm() || !source) return land();
     const id = ++nextId.current;
     setFlight({ id, i, from: dropped ?? source.getBoundingClientRect(), dragged: !!dropped });
-    // A fresh brick grows into the space the flying one left.
-    source.animate(
-      [{ transform: 'scale(0)' }, { transform: 'scale(0)', offset: 0.45 }, { transform: 'scale(1)' }],
-      { duration: FLIGHT_MS, easing: 'ease-out' },
-    );
+    const time = dropped ? DROP_MS : FLIGHT_MS;
+    // A fresh brick fades into the space the flying one left.
+    source.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: time });
     timers.current.push(
       setTimeout(() => {
         setFlight((f) => (f?.id === id ? null : f));
         land();
-      }, FLIGHT_MS),
+      }, time),
     );
   }
 
   useLayoutEffect(() => {
     if (!flight) return;
-    const brick = board.current?.children[flight.i].querySelector('.brick');
+    const brick = board.current?.querySelector(`[data-i="${flight.i}"] .brick`);
     if (!brick) return;
     const to = brick.getBoundingClientRect(), { from } = flight;
     const x = from.left + from.width / 2 - to.left - to.width / 2;
     const y = from.top + from.height / 2 - to.top - to.height / 2;
     const size = Math.min(1.8, Math.max(0.6, from.width / to.width));
-    const side = to.width * (x < 0 ? -0.3 : 0.3); // it lands this far to the side, then slides home
-    const high = `0 ${to.height * 0.55}px ${to.height * 0.35}px #04182899`;
-    const low = `0 ${to.height * 0.08}px ${to.height * 0.08}px #04182899`;
+    const side = to.width * (x < 0 ? -0.16 : 0.16); // it touches down slightly to the side, then slides home
+    const high = `0 ${to.height * 0.4}px ${to.height * 0.35}px #04182880`;
+    const low = `0 ${to.height * 0.08}px ${to.height * 0.08}px #04182880`;
+    const start = `translate(${x}px,${y}px) scale(${size})`;
+    const above = { transform: `translate(${side}px,${-to.height * 0.22}px) scale(1.06)`, boxShadow: high, easing: 'ease-in-out' };
+    const down = { transform: `translate(${side}px,0)`, boxShadow: low, easing: 'ease-out' };
     const animation = brick.animate(
-      [
-        { transform: `translate(${x}px,${y}px) scale(${size})`, boxShadow: flight.dragged ? high : low, easing: 'ease-out' },
-        {
-          transform: `translate(${x}px,${y - (flight.dragged ? 0 : to.height * 0.35)}px) scale(${size * 1.08})`,
-          boxShadow: high, offset: flight.dragged ? 0.02 : 0.18, easing: 'cubic-bezier(.45,0,.35,1)',
-        },
-        { transform: `translate(${side}px,${-to.height * 0.5}px) scale(1.16)`, boxShadow: high, offset: 0.6, easing: 'ease-in' },
-        { transform: `translate(${side}px,0) scale(1.02,.94)`, boxShadow: low, offset: 0.78, easing: 'cubic-bezier(.2,.8,.3,1)' },
-        { transform: 'none' },
-      ],
-      { duration: FLIGHT_MS, id: 'flight' },
+      flight.dragged
+        ? [{ transform: start, boxShadow: high, easing: 'ease-in-out' }, { ...down, offset: 0.55 }, { transform: 'none' }]
+        : [
+            { transform: start, boxShadow: low, easing: 'ease-out' },
+            { transform: `translate(${x}px,${y - to.height * 0.16}px) scale(${size})`, boxShadow: high, offset: 0.16, easing: 'cubic-bezier(.45,0,.3,1)' },
+            { ...above, offset: 0.68 },
+            { ...down, offset: 0.85 },
+            { transform: 'none' },
+          ],
+      { duration: flight.dragged ? DROP_MS : FLIGHT_MS, id: 'flight' },
     );
     return () => animation.cancel();
   }, [flight]);
@@ -291,8 +320,9 @@ export default function Game() {
     const won = isSolved(next);
     if (won) recordWin(next);
     fly(i, d, dropped, () => {
-      play('fit');
+      play('fit', { digit: d });
       if (!finished.length) return;
+      play('line', { lines: won ? 3 : finished.length });
       setEffect({ id: ++nextId.current, from: i, cells: new Set(won ? CELLS : finished.flat()) });
       setStatus(finished.length > 1 ? `${finished.length} lines complete` : 'Line complete');
     });
@@ -343,7 +373,7 @@ export default function Game() {
     if (held === d) return setHeld(null);
     // With a filled box selected, the number lifts and waits for you to tap the box it belongs in.
     if (held !== null || isRight(game, selected)) {
-      play('pick');
+      play('pick', { digit: d });
       return setHeld(d);
     }
     enter(d);
@@ -359,31 +389,43 @@ export default function Game() {
   }
 
   function dragStart(e: ReactPointerEvent<HTMLButtonElement>) {
-    if (locked || e.button) return;
+    if (locked || e.button || !board.current) return;
     const brick = e.currentTarget.firstElementChild as HTMLElement;
-    const r = brick.getBoundingClientRect();
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = {
-      brick, startX: e.clientX, startY: e.clientY, centerX: r.left + r.width / 2, centerY: r.top + r.height / 2,
-      lift: e.pointerType === 'touch' ? 48 : 8, // keeps the brick visible above a finger
+      brick, startX: e.clientX, startY: e.clientY, home: e.currentTarget.getBoundingClientRect(),
+      boxes: CELLS.map((i) => cellAt(i)!.getBoundingClientRect()),
+      lift: e.pointerType === 'touch' ? 56 : 0, // keeps the brick visible above a finger
       moved: false, target: null,
     };
+  }
+
+  /** The box at a point, or the closest one if the point is only just outside it. */
+  function boxAt(boxes: DOMRect[], x: number, y: number): number | null {
+    let closest: number | null = null, shortest = boxes[0].width * 0.45;
+    boxes.forEach((r, i) => {
+      const away = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      if (away < shortest) [closest, shortest] = [i, away];
+    });
+    return closest;
   }
 
   function dragMove(e: ReactPointerEvent, d: number) {
     const g = drag.current;
     if (!g) return;
-    const x = e.clientX - g.startX, y = e.clientY - g.startY;
-    if (!g.moved && Math.hypot(x, y) < 8) return;
+    if (!g.moved && Math.hypot(e.clientX - g.startX, e.clientY - g.startY) < 5) return;
     if (!g.moved) {
       g.moved = true;
+      g.brick.getAnimations().forEach((animation) => animation.cancel());
       setHeld(null);
       setDragging(d);
-      play('pick');
+      play('pick', { digit: d });
     }
-    g.brick.style.transform = `translate(${x}px,${y - g.lift}px) scale(1.12)`;
-    const under = document.elementFromPoint(g.centerX + x, g.centerY + y - g.lift)?.closest<HTMLElement>('.c');
-    g.target = under ? Number(under.dataset.i) : null;
+    // The brick centres itself on the pointer, so what you point at is where it goes.
+    const x = e.clientX, y = e.clientY - g.lift, { home, boxes } = g;
+    const size = (boxes[0].width * 1.08) / home.width;
+    g.brick.style.transform = `translate(${x - home.left - home.width / 2}px,${y - home.top - home.height / 2}px) scale(${size})`;
+    g.target = boxAt(boxes, x, y);
     setTarget(g.target);
   }
 
@@ -398,6 +440,10 @@ export default function Game() {
     setTarget(null);
     if (g.target !== null && !cancelled) {
       setSelected(g.target);
+      if (tip === 'show') {
+        setTip('done'); // keeps its space, so nothing jumps
+        store(TIP_KEY, true);
+      }
       if (enter(d, g.target, dropped)) return setDragging(null);
     }
     const back = g.brick.animate([{ transform: lifted }, { transform: 'none' }], { duration: wantsCalm() ? 0 : 240, easing: 'ease-out' });
@@ -422,7 +468,7 @@ export default function Game() {
       e.preventDefault();
       const next = ((row(selected) + step[0]) % 9) * 9 + ((col(selected) + step[1]) % 9);
       setSelected(next);
-      (board.current?.children[next] as HTMLElement).focus({ preventScroll: true });
+      cellAt(next)?.focus({ preventScroll: true });
     } else if (/^[1-9]$/.test(key)) enter(+key);
     else if (['backspace', 'delete', '0'].includes(key)) {
       e.preventDefault();
@@ -456,19 +502,18 @@ export default function Game() {
     const bad = !!game && d > 0 && !isRight(game, i);
     const flying = i === airborne;
     const hopping = !!effect?.cells.has(i);
-    const names = box(i) % 2 ? ['c', 'alt'] : ['c'];
+    const names = ['c'];
     if (game?.g[i]) names.push('given');
     if (bad && !flying) names.push('bad');
     if (flying) names.push('flying');
     if (i === target) names.push('target');
+    if (i === nudge) names.push('nudge');
     if (lit.has(i)) names.push('lit');
     if (game && i === selected) names.push('sel');
     else if (game) {
       if (PEERS[selected].includes(i)) names.push('peer');
       if (d > 0 && d === chosen && !bad) names.push('same');
     }
-    // Every fourth track is the gap between two trays.
-    const place = { gridRow: row(i) + 1 + Math.floor(row(i) / 3), gridColumn: col(i) + 1 + Math.floor(col(i) / 3) };
     const wave = hopping
       ? ({ '--d': `${Math.max(Math.abs(row(i) - row(effect!.from)), Math.abs(col(i) - col(effect!.from))) * 55}ms` } as CSSProperties)
       : undefined;
@@ -481,7 +526,6 @@ export default function Game() {
         tabIndex={i === selected ? 0 : -1}
         aria-label={`Row ${row(i) + 1}, column ${col(i) + 1}, ${label}`}
         aria-current={i === selected || undefined}
-        style={place}
         onClick={() => tapBox(i)}
       >
         {d > 0 && (
@@ -516,17 +560,17 @@ export default function Game() {
           <b id="time">{clock(game?.t ?? 0)}</b>
           <span id="lvl">{LEVELS[game?.l ?? 0].name}</span>
           <span id="mist">{game?.m === 1 ? '1 mistake' : `${game?.m ?? 0} mistakes`}</span>
+          {tip && <p id="tip" className={tip}>Drag a number onto a box, or pick a box and then a number.</p>}
         </div>
         <div id="frame">
-          <div id="board" ref={board} role="group" aria-label="Sudoku board" inert={paused}>
-            {CELLS.map(cell)}
-            {/* One raised tray behind each 3x3 box. */}
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((b) => (
-              <i
+          <div id="board" className={dragging !== null || paused ? 'still' : undefined} ref={board} role="group" aria-label="Sudoku board" inert={paused}>
+            {BOXES.map((cells, b) => (
+              <div
                 key={b}
-                className={b % 2 ? 'tray alt' : 'tray'}
-                style={{ gridRow: `${Math.floor(b / 3) * 4 + 1} / span 3`, gridColumn: `${(b % 3) * 4 + 1} / span 3` }}
-              />
+                className={`tray${b % 2 ? ' alt' : ''}${airborne !== undefined && cells.includes(airborne) ? ' up' : ''}`}
+              >
+                {cells.map(cell)}
+              </div>
             ))}
           </div>
           {paused && (

@@ -22,7 +22,8 @@ or import the folder's repository into a Next.js host such as Vercel.
 ## Playing
 
 Pick a box, then a number, and the brick flies in. You can also drag a number brick onto a box,
-or tap a number while a filled box is selected to lift it, then tap the box it belongs in.
+or tap a number while a filled box is selected to lift it, then tap the box it belongs in. After ten seconds without a move, an empty box glows as a nudge; it is
+chosen at random and is not a hint.
 
 ## Keyboard
 

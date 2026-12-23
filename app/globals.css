@@ -19,17 +19,25 @@ header button:active,#tools button:active{transform:translateY(3px)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #stats{grid-area:stats;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;color:#fff;font-variant-numeric:tabular-nums}
 #stats b{font-weight:400}
+#tip{flex-basis:100%;margin:0;font-size:15px;color:#cfe6f5}
+#tip.done{visibility:hidden}
 /* The board sits above the panel so bricks can fly across the gap. */
-#frame{grid-area:board;position:relative;z-index:2;container-type:size;width:var(--s);height:var(--s);align-self:center;border-radius:18px;padding:calc(var(--s)*.013) calc(var(--s)*.013) calc(var(--s)*.022)}
-#board{--three:minmax(0,3fr) minmax(0,3fr) minmax(0,3fr);width:100%;height:100%;display:grid;grid-template:var(--three) 4.6cqmin var(--three) 4.6cqmin var(--three)/var(--three) 4.6cqmin var(--three) 4.6cqmin var(--three)}
+#frame{grid-area:board;position:relative;z-index:2;container-type:size;width:var(--s);height:var(--s);align-self:center;border-radius:18px;padding:0 calc(var(--s)*.0045) calc(var(--s)*.009)}
+#board{width:100%;height:100%;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:2cqmin}
 
-/* Nine raised trays in two shades, one behind each 3x3 box. */
-.tray{margin:-1.3cqmin;border-radius:2.2cqmin;background:linear-gradient(#5cacd9,#4392c2);box-shadow:inset 0 .3cqmin 0 #ffffff66,0 1.1cqmin 0 #1d5a80,0 2.2cqmin 2cqmin #03182899;pointer-events:none}
+/* Nine raised trays in two shades, one for each 3x3 box. Each drifts a pixel or two, out of step with the others. */
+.tray{position:relative;z-index:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));padding:1.3cqmin;border-radius:2.2cqmin;background:linear-gradient(#5cacd9,#4392c2);box-shadow:inset 0 .3cqmin 0 #ffffff66,0 1.1cqmin 0 #1d5a80,0 2.2cqmin 2cqmin #03182899;animation:drift 7s ease-in-out infinite}
 .tray.alt{background:linear-gradient(#2f749f,#235f86);box-shadow:inset 0 .3cqmin 0 #ffffff33,0 1.1cqmin 0 #0d3650,0 2.2cqmin 2cqmin #03182899}
+.tray.up{z-index:5}
+.tray:nth-child(3n+1){animation-duration:8.2s;animation-delay:-3.1s}
+.tray:nth-child(4n+2){animation-duration:9s;animation-delay:-5.4s}
+.tray:nth-child(4n+3){animation-duration:7.6s;animation-delay:-1.7s}
+.still .tray{animation-play-state:paused}
+@keyframes drift{0%,100%{translate:0 1.5px}30%{translate:1px -.5px}55%{translate:0 -1.5px}80%{translate:-1px .5px}}
 
 /* A box is a hollow in its tray. A number is a brick: --top is its face, --edge its side. */
 .c{--pit:#24648c;--near:#8fcdf0;position:relative;z-index:1;background:none;font-size:5.6cqmin;line-height:1;font-weight:400}
-.c.alt{--pit:#123f5c;--near:#4a9bcb}
+.alt .c{--pit:#123f5c;--near:#4a9bcb}
 .c::before{content:"";position:absolute;inset:2.5%;border-radius:14%;background:var(--pit);box-shadow:inset 0 .12em .16em #04182880,0 1px 0 #ffffff2e}
 .c.peer::before{background:var(--near)}
 .c.sel::before{background:#0a2f49;box-shadow:inset 0 .12em .16em #04182880,0 0 0 .07em var(--sun)}
@@ -44,6 +52,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .c.same .brick{--top:#74b6ef;--edge:#2f72ab;--num:#06294a}
 .c.sel .brick{--top:#1f7ad1;--edge:#0b437b;--num:#fff}
 .c.bad .brick{--top:#e2354a;--edge:#8d0f20;--num:#fff}
+/* After ten quiet seconds, one empty box glows to invite a move. */
+.c.nudge::before{animation:nudge 2.8s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:inset 0 .12em .16em #04182880,0 0 0 0 #ffd23f00}50%{background:#e9c65a;box-shadow:inset 0 .08em .16em #7a5c0c66,0 0 .5em .1em #ffd23fb3}}
 .c:focus-visible{outline:0}
 .c:focus-visible::before{box-shadow:0 0 0 .09em #fff}
 .c.flying{z-index:5}
@@ -51,9 +62,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .n{position:absolute;inset:4%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;font-size:2.75cqmin;color:#d6e8f5}
 .sel .n{color:#fff}
 .n .hi{background:var(--sun);color:var(--ink);border-radius:3px;padding:0 .2em}
-/* A finished row, column or box: each brick hops and turns yellow in turn. */
-.hop{z-index:1;animation:hop .6s ease-out both;animation-delay:var(--d)}
-@keyframes hop{0%{background-color:#f3f7fa}35%{transform:translateY(-32%) scale(1.1);box-shadow:inset 0 .04em 0 #ffffffd9,0 .13em 0 var(--edge),0 .6em .3em #04182866}70%{transform:translateY(0) scale(1.03,.95)}}
+/* A finished row, column or box: light runs along the bricks and leaves them yellow. */
+.hop{z-index:1;animation:light .9s ease-out both;animation-delay:var(--d)}
+@keyframes light{0%{background-color:#f3f7fa}30%{background-color:#fff6d0;transform:translateY(-5%);box-shadow:inset 0 .04em 0 #fff,0 .13em 0 var(--edge),0 0 .55em .12em #ffe98fd9}}
 
 #red{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(closest-side at 50% 50%,#d3172e1f 40%,#d3172ec4 130%)}
 
@@ -68,14 +79,15 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 #pad .brick{--num:var(--blue);inset:0 0 5px;border-radius:12px;place-content:center;justify-items:center;gap:4px;transition:transform .16s ease-out,box-shadow .16s ease-out;box-shadow:inset 0 2px 0 #fff,0 5px 0 var(--edge),0 8px 6px #04182873}
 #pad small{font-size:13px;color:#47617a}
 #pad button:active .brick{transform:translateY(3px);box-shadow:inset 0 2px 0 #fff,0 2px 0 var(--edge),0 3px 3px #04182873}
-#pad .held .brick,#pad .drag .brick{--top:#ffe07a;--edge:#cf9d1c;box-shadow:inset 0 2px 0 #fff,0 5px 0 var(--edge),0 24px 16px #04182880}
-#pad .held .brick{transform:translateY(-14px) scale(1.06)}
+#pad .held .brick,#pad .drag .brick{--top:#ffe07a;--edge:#cf9d1c;box-shadow:inset 0 2px 0 #fff,0 5px 0 var(--edge),0 16px 14px #04182880}
+#pad .held .brick{transform:translateY(-8px)}
 #pad .drag{z-index:4;cursor:grabbing}
 #pad .drag .brick{pointer-events:none;transition:none}
+#pad .drag small{visibility:hidden}
 #pad button:disabled{cursor:default}
 #pad button:disabled .brick{--top:#2a5f80;--edge:#0a2f49;--num:#a9c9dd;background:var(--top);box-shadow:none;inset:0}
 #pad button:disabled small{color:#a9c9dd}
-@media(hover:hover){#pad button:enabled:not(:active,.held,.drag):hover .brick{transform:translateY(-5px);box-shadow:inset 0 2px 0 #fff,0 5px 0 var(--edge),0 14px 10px #04182873}}
+@media(hover:hover){#pad button:enabled:not(:active,.held,.drag):hover .brick{transform:translateY(-2px);box-shadow:inset 0 2px 0 #fff,0 5px 0 var(--edge),0 10px 8px #04182873}}
 
 @media(max-width:400px){header{gap:6px}h1{font-size:24px}.ic{width:40px}#new{padding:0 10px;font-size:15px}}
 @media(min-aspect-ratio:1/1),(min-width:520px){
@@ -103,9 +115,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
  #pad small{display:none}
 }
 
+@media(max-height:700px){#tip{display:none}}
+
 #cover{position:absolute;inset:0;z-index:10;border-radius:inherit;background:var(--ink);color:#fff;display:grid;place-content:center;justify-items:center;gap:14px;font-size:20px}
 .main{min-height:48px;padding:0 24px;border-radius:12px;background:var(--sun);color:var(--ink);font-weight:500}
-#toast{position:fixed;left:50%;top:66px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
+#toast{position:fixed;z-index:20;left:50%;top:66px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 dialog{border:0;border-radius:20px;padding:22px;width:min(400px,calc(100vw - 32px));max-height:calc(100% - 24px);overflow:auto;color:var(--ink);background:#fff}
 dialog::backdrop{background:#062236b3}
@@ -124,5 +138,4 @@ dialog p{margin:0 0 16px;color:#3d566d;font-weight:400}
 dl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 4px}
 dt{font-size:14px;color:#3d566d;font-weight:400}dd{margin:0;font-size:26px;font-variant-numeric:tabular-nums}
 .sr{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}
-}
+@media(prefers-reduced-motion:reduce){.tray{animation:none}.c.nudge::before{animation:none;box-shadow:0 0 0 .07em #ffd23fb3}*:not(.tray){animation-duration:.01s!important;transition:none!important}}
