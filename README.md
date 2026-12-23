@@ -18,7 +18,12 @@ or import the folder's repository into a Next.js host such as Vercel.
 - `lib/sudoku.ts`: puzzle generator, solver and difficulty levels
 - `app/globals.css`: all styles
 
+## Playing
+
+Pick a box, then a number, and the brick flies in. You can also drag a number brick onto a box,
+or tap a number while a filled box is selected to lift it, then tap the box it belongs in.
+
 ## Keyboard
 
 Arrow keys move, 1 to 9 enter a number, Backspace erases, N toggles notes,
-U or Ctrl/Cmd+Z undoes, P pauses, F toggles full screen.
+U or Ctrl/Cmd+Z undoes, P pauses, Escape puts a lifted brick down, F toggles full screen.
