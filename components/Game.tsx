@@ -4,7 +4,8 @@ import {
   useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode,
 } from 'react';
-import { CELLS, DIGITS, LEVELS, PEERS, UNITS, col, makePuzzle, row } from '@/lib/sudoku';
+import { CELLS, DIGITS, LEVELS, PEERS, UNITS, box, col, makePuzzle, row } from '@/lib/sudoku';
+import { play, setMuted, startSound } from '@/lib/sound';
 
 type Moment = [values: number[], notes: number[]];
 /** Short names keep the copy in localStorage small. */
@@ -31,6 +32,7 @@ const wantsCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const GAME_KEY = 'sudoku.game';
 const BEST_KEY = 'sudoku.best';
+const MUTE_KEY = 'sudoku.muted';
 
 function load<T>(key: string): T | null {
   try {
@@ -85,6 +87,7 @@ export default function Game() {
   const [status, setStatus] = useState('');
   const [effect, setEffect] = useState<Effect | null>(null);
   const [canFull, setCanFull] = useState(true);
+  const [quiet, setQuiet] = useState(false);
   const app = useRef<HTMLDivElement>(null);
   const red = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLDivElement>(null);
@@ -126,6 +129,20 @@ export default function Game() {
   }, [begin]);
 
   useEffect(() => {
+    const saved = load<boolean>(MUTE_KEY) === true;
+    setMuted(saved);
+    setQuiet(saved);
+    return startSound();
+  }, []);
+
+  function toggleSound() {
+    setMuted(!quiet);
+    store(MUTE_KEY, !quiet);
+    setQuiet(!quiet);
+    if (quiet) play('fit');
+  }
+
+  useEffect(() => {
     if (game) store(GAME_KEY, game);
   }, [game]);
 
@@ -158,6 +175,7 @@ export default function Game() {
 
   function start(level: number) {
     if (busy) return;
+    play('level');
     setDialog(null);
     setBusy(true);
     setToast('Setting up a new puzzle');
@@ -186,6 +204,7 @@ export default function Game() {
 
   /** Sends a brick from the pad to its box, then runs `land`. */
   function fly(i: number, d: number, dropped: DOMRect | undefined, land: () => void) {
+    if (!dropped && held === null) play('pick'); // a held or dragged brick was picked up earlier
     const source = pad.current?.children[d - 1]?.firstElementChild;
     if (wantsCalm() || !source) return land();
     const id = ++nextId.current;
@@ -259,6 +278,7 @@ export default function Game() {
       setGame(next);
       fly(i, d, dropped, () => {
         setStatus(`${d} is wrong here`);
+        play('wrong');
         shake();
       });
       return true;
@@ -271,6 +291,7 @@ export default function Game() {
     const won = isSolved(next);
     if (won) recordWin(next);
     fly(i, d, dropped, () => {
+      play('fit');
       if (!finished.length) return;
       setEffect({ id: ++nextId.current, from: i, cells: new Set(won ? CELLS : finished.flat()) });
       setStatus(finished.length > 1 ? `${finished.length} lines complete` : 'Line complete');
@@ -321,7 +342,10 @@ export default function Game() {
     if (skipClick.current || locked) return;
     if (held === d) return setHeld(null);
     // With a filled box selected, the number lifts and waits for you to tap the box it belongs in.
-    if (held !== null || isRight(game, selected)) return setHeld(d);
+    if (held !== null || isRight(game, selected)) {
+      play('pick');
+      return setHeld(d);
+    }
     enter(d);
   }
 
@@ -355,6 +379,7 @@ export default function Game() {
       g.moved = true;
       setHeld(null);
       setDragging(d);
+      play('pick');
     }
     g.brick.style.transform = `translate(${x}px,${y - g.lift}px) scale(1.12)`;
     const under = document.elementFromPoint(g.centerX + x, g.centerY + y - g.lift)?.closest<HTMLElement>('.c');
@@ -404,6 +429,7 @@ export default function Game() {
       erase();
     } else if (key === 'n') setNoting(!noting);
     else if (key === 'u') undo();
+    else if (key === 'm') toggleSound();
   }
   const keyHandler = useRef(onKey);
   useEffect(() => {
@@ -423,13 +449,14 @@ export default function Game() {
     [game, airborne],
   );
   const chosen = game?.v[selected] ?? 0;
+  const nextLevel = Math.min((game?.l ?? 0) + 1, LEVELS.length - 1);
 
   function cell(i: number) {
     const d = game?.v[i] ?? 0, notes = game?.n[i] ?? 0;
     const bad = !!game && d > 0 && !isRight(game, i);
     const flying = i === airborne;
     const hopping = !!effect?.cells.has(i);
-    const names = ['c'];
+    const names = box(i) % 2 ? ['c', 'alt'] : ['c'];
     if (game?.g[i]) names.push('given');
     if (bad && !flying) names.push('bad');
     if (flying) names.push('flying');
@@ -440,7 +467,7 @@ export default function Game() {
       if (PEERS[selected].includes(i)) names.push('peer');
       if (d > 0 && d === chosen && !bad) names.push('same');
     }
-    // The empty tracks between the 3x3 boxes are the ridges of the tray.
+    // Every fourth track is the gap between two trays.
     const place = { gridRow: row(i) + 1 + Math.floor(row(i) / 3), gridColumn: col(i) + 1 + Math.floor(col(i) / 3) };
     const wave = hopping
       ? ({ '--d': `${Math.max(Math.abs(row(i) - row(effect!.from)), Math.abs(col(i) - col(effect!.from))) * 55}ms` } as CSSProperties)
@@ -474,6 +501,9 @@ export default function Game() {
       <main id="app" ref={app}>
         <header>
           <h1>Sudoku</h1>
+          <button id="sound" className="ic" aria-label="Sound" aria-pressed={!quiet} title="Sound (M)" onClick={toggleSound}>
+            <Icon d={quiet ? 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6' : 'M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'} />
+          </button>
           <button id="new" onClick={() => !busy && setDialog('menu')}>New game</button>
           <button id="pause" className="ic" aria-label={paused ? 'Resume' : 'Pause'} onClick={togglePause}><Icon d="M8 5v14M16 5v14" /></button>
           {canFull && (
@@ -488,7 +518,17 @@ export default function Game() {
           <span id="mist">{game?.m === 1 ? '1 mistake' : `${game?.m ?? 0} mistakes`}</span>
         </div>
         <div id="frame">
-          <div id="board" ref={board} role="group" aria-label="Sudoku board" inert={paused}>{CELLS.map(cell)}</div>
+          <div id="board" ref={board} role="group" aria-label="Sudoku board" inert={paused}>
+            {CELLS.map(cell)}
+            {/* One raised tray behind each 3x3 box. */}
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((b) => (
+              <i
+                key={b}
+                className={b % 2 ? 'tray alt' : 'tray'}
+                style={{ gridRow: `${Math.floor(b / 3) * 4 + 1} / span 3`, gridColumn: `${(b % 3) * 4 + 1} / span 3` }}
+              />
+            ))}
+          </div>
           {paused && (
             <div id="cover">Paused<button className="main" id="resume" autoFocus onClick={togglePause}>Resume</button></div>
           )}
@@ -558,9 +598,12 @@ export default function Game() {
           <div><dt>Time</dt><dd>{clock(game?.t ?? 0)}</dd></div>
           <div><dt>Mistakes</dt><dd>{game?.m ?? 0}</dd></div>
         </dl>
+        <button className="main" id="next" onClick={() => start(nextLevel)}>
+          {nextLevel === game?.l ? `Play ${LEVELS[nextLevel].name} again` : `Next level: ${LEVELS[nextLevel].name}`}
+        </button>
         <div className="row">
           <button id="see" onClick={() => setDialog(null)}>See board</button>
-          <button className="main" id="next" onClick={() => setDialog('menu')}>New game</button>
+          <button id="choose" onClick={() => setDialog('menu')}>Pick a level</button>
         </div>
       </Dialog>
     </>

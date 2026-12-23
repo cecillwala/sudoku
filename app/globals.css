@@ -14,35 +14,40 @@ h1{font-size:28px;line-height:1.05;font-weight:500;margin:0 auto 0 0}
 header button{height:44px;border-radius:12px;background:#f3f7fa;color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 2px 0 #fff,0 4px 0 #a9bccb,0 7px 6px #04182866}
 header button:active,#tools button:active{transform:translateY(3px)}
 .ic{width:44px}
+#sound[aria-pressed=false]{color:#6d8597}
 #new{padding:0 14px;font-weight:500;white-space:nowrap}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #stats{grid-area:stats;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;color:#fff;font-variant-numeric:tabular-nums}
 #stats b{font-weight:400}
-/* The tray. It sits above the panel so bricks can fly across the gap. */
-#frame{grid-area:board;position:relative;z-index:2;container-type:size;width:var(--s);height:var(--s);align-self:center;background:linear-gradient(#2f7199,#205a80);border-radius:18px;padding:calc(var(--s)*.02);
- box-shadow:inset 0 2px 0 #ffffff40,0 calc(var(--s)*.016) 0 #0b3550,0 calc(var(--s)*.035) calc(var(--s)*.05) #03182899}
-#board{--ridge:minmax(0,3fr) minmax(0,3fr) minmax(0,3fr);width:100%;height:100%;display:grid;grid-template:var(--ridge) 1.1cqmin var(--ridge) 1.1cqmin var(--ridge)/var(--ridge) 1.1cqmin var(--ridge) 1.1cqmin var(--ridge)}
+/* The board sits above the panel so bricks can fly across the gap. */
+#frame{grid-area:board;position:relative;z-index:2;container-type:size;width:var(--s);height:var(--s);align-self:center;border-radius:18px;padding:calc(var(--s)*.013) calc(var(--s)*.013) calc(var(--s)*.022)}
+#board{--three:minmax(0,3fr) minmax(0,3fr) minmax(0,3fr);width:100%;height:100%;display:grid;grid-template:var(--three) 4.6cqmin var(--three) 4.6cqmin var(--three)/var(--three) 4.6cqmin var(--three) 4.6cqmin var(--three)}
 
-/* A box is a hollow in the tray. A number is a brick: --top is its face, --edge its side. */
-.c{position:relative;background:none;font-size:5.6cqmin;line-height:1;font-weight:400}
-.c::before{content:"";position:absolute;inset:4%;border-radius:16%;background:#174c6d;box-shadow:inset 0 .12em .16em #04182880,0 1px 0 #ffffff2e}
-.c.peer::before{background:#2b7ba8}
+/* Nine raised trays in two shades, one behind each 3x3 box. */
+.tray{margin:-1.3cqmin;border-radius:2.2cqmin;background:linear-gradient(#5cacd9,#4392c2);box-shadow:inset 0 .3cqmin 0 #ffffff66,0 1.1cqmin 0 #1d5a80,0 2.2cqmin 2cqmin #03182899;pointer-events:none}
+.tray.alt{background:linear-gradient(#2f749f,#235f86);box-shadow:inset 0 .3cqmin 0 #ffffff33,0 1.1cqmin 0 #0d3650,0 2.2cqmin 2cqmin #03182899}
+
+/* A box is a hollow in its tray. A number is a brick: --top is its face, --edge its side. */
+.c{--pit:#24648c;--near:#8fcdf0;position:relative;z-index:1;background:none;font-size:5.6cqmin;line-height:1;font-weight:400}
+.c.alt{--pit:#123f5c;--near:#4a9bcb}
+.c::before{content:"";position:absolute;inset:2.5%;border-radius:14%;background:var(--pit);box-shadow:inset 0 .12em .16em #04182880,0 1px 0 #ffffff2e}
+.c.peer::before{background:var(--near)}
 .c.sel::before{background:#0a2f49;box-shadow:inset 0 .12em .16em #04182880,0 0 0 .07em var(--sun)}
 .c.target::before{background:var(--sun)}
-.brick{--top:#f3f7fa;--edge:#a9bccb;--num:var(--ink);position:absolute;inset:5% 5% 13%;display:grid;place-items:center;border-radius:16%;color:var(--num);background:linear-gradient(#ffffff80,#ffffff00 55%) var(--top);
+.brick{--top:#f3f7fa;--edge:#a9bccb;--num:var(--ink);position:absolute;inset:3% 3% 12%;display:grid;place-items:center;border-radius:16%;color:var(--num);background:linear-gradient(#ffffff80,#ffffff00 55%) var(--top);
  box-shadow:inset 0 .04em 0 #ffffffd9,0 .13em 0 var(--edge),0 .2em .14em #04182880}
 .c .brick{--top:#c5e2fa;--edge:#6f9fc6;--num:#0a4c90}
 .c.given .brick{--top:#f3f7fa;--edge:#a9bccb;--num:var(--ink)}
 .c.peer .brick{--top:#b0d7f7}
 .c.given.peer .brick{--top:#dfebf5}
-.c.lit .brick{--top:#ffe07a;--edge:#cf9d1c}
+.c.lit .brick,.c.given.lit .brick{--top:#ffe07a;--edge:#cf9d1c}
 .c.same .brick{--top:#74b6ef;--edge:#2f72ab;--num:#06294a}
 .c.sel .brick{--top:#1f7ad1;--edge:#0b437b;--num:#fff}
 .c.bad .brick{--top:#e2354a;--edge:#8d0f20;--num:#fff}
 .c:focus-visible{outline:0}
 .c:focus-visible::before{box-shadow:0 0 0 .09em #fff}
 .c.flying{z-index:5}
-@media(hover:hover){.c:hover:not(.sel,.target)::before{background:#3b8fbf}}
+@media(hover:hover){.c:hover:not(.sel,.target)::before{background:var(--near)}}
 .n{position:absolute;inset:4%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;font-size:2.75cqmin;color:#d6e8f5}
 .sel .n{color:#fff}
 .n .hi{background:var(--sun);color:var(--ink);border-radius:3px;padding:0 .2em}
@@ -72,13 +77,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 #pad button:disabled small{color:#a9c9dd}
 @media(hover:hover){#pad button:enabled:not(:active,.held,.drag):hover .brick{transform:translateY(-5px);box-shadow:inset 0 2px 0 #fff,0 5px 0 var(--edge),0 14px 10px #04182873}}
 
+@media(max-width:400px){header{gap:6px}h1{font-size:24px}.ic{width:40px}#new{padding:0 10px;font-size:15px}}
 @media(min-aspect-ratio:1/1),(min-width:520px){
  #app{--m:clamp(14px,5vmin,64px);--w:clamp(192px,25vw,340px);--gap:clamp(18px,5vw,88px);--g:clamp(10px,2.4vh,24px);
   --s:min(100vh - 2*var(--m),100vw - var(--w) - var(--gap) - 2*var(--m));
   grid-template:"board head" auto "board stats" 1fr "board side" auto/var(--s) var(--w);gap:var(--g) var(--gap);justify-content:center;
   position:absolute;inset:0;height:max-content;margin:auto 0}
- h1{width:100%;font-size:clamp(28px,3vw,42px);margin-bottom:clamp(2px,1vh,10px)}
- #new{flex:1;padding:0 4px;font-size:clamp(14px,1.9vw,16px)}
+ h1{flex:1 0 auto;font-size:clamp(28px,3vw,42px);margin-bottom:clamp(2px,1vh,10px)}
+ #new{flex:1 1 calc(100% - 108px);padding:0 4px;font-size:clamp(14px,1.9vw,16px)}
  #stats{align-content:center}
  #time{width:100%;font-size:clamp(32px,min(8vh,5vw),64px);line-height:1}
  #tools{gap:clamp(8px,1vw,12px)}
@@ -87,7 +93,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
  #pad button{height:clamp(52px,min(10.5vh,7.4vw),104px);font-size:clamp(24px,min(5vh,3.4vw),42px)}
 }
 @media(max-height:480px) and (min-width:520px){
- #app{--g:8px}
+ #app{--g:8px;--w:240px}
+ #new{flex:1}
+ .ic{width:40px}
  h1{display:none}
  #time{width:auto;font-size:18px}#stats{font-size:14px}
  #tools button{height:44px}#tools span{display:none}
@@ -111,7 +119,8 @@ dialog p{margin:0 0 16px;color:#3d566d;font-weight:400}
 #levels i{font-style:normal;font-size:14px;grid-row:1/3;grid-column:2;text-align:right}
 .row{display:flex;gap:8px;margin-top:14px}
 .row button{flex:1;min-height:48px;border-radius:12px;background:#e6edf3}
-.row .main{background:var(--sun)}
+#next{width:100%;margin-top:14px}
+#next+.row{margin-top:8px}
 dl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 4px}
 dt{font-size:14px;color:#3d566d;font-weight:400}dd{margin:0;font-size:26px;font-variant-numeric:tabular-nums}
 .sr{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
