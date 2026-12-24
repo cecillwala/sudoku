@@ -4,13 +4,26 @@ import {
   useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode,
 } from 'react';
-import { CELLS, DIGITS, LEVELS, PEERS, UNITS, col, makePuzzle, row } from '@/lib/sudoku';
-import { play, setMuted, startSound } from '@/lib/sound';
+import '@fontsource/zilla-slab/latin-400.css';
+import '@fontsource/fredoka/latin-400.css';
+import '@fontsource/patrick-hand/latin-400.css';
+import '@fontsource/silkscreen/latin-400.css';
+import '@fontsource/quicksand/latin-400.css';
+import '@fontsource/cinzel/latin-400.css';
+import '@fontsource/tilt-neon/latin-400.css';
+import '@fontsource/sedgwick-ave-display/latin-400.css';
+import '@fontsource/rubik-wet-paint/latin-400.css';
+import Wall from './Wall';
+import { CELLS, DIGITS, LEVELS, PEERS, UNITS, col, makePuzzle, row, solve } from '@/lib/sudoku';
+import { CHAPTERS, MISTAKES_FOR_STAR, PATH, STYLES, starsFor, type LevelResult, type StyleId } from '@/lib/levels';
+import { play, setMuted, setSoundStyle, startSound } from '@/lib/sound';
 
 type Moment = [values: number[], notes: number[]];
 /** Short names keep the copy in localStorage small. */
 type GameState = {
-  l: number; // level
+  l: number; // difficulty, for free play
+  p?: number; // level on the path, from 1. Free play has none
+  s?: StyleId; // art style of a free-play game
   g: number[]; // given numbers
   sol: number[]; // solution
   v: number[]; // current values
@@ -19,16 +32,29 @@ type GameState = {
   t: number; // seconds played
   m: number; // mistakes
 };
+type GameProps = {
+  /** Called when a path level opens. `resumed` is true if it was already under way before the page loaded. */
+  onLevelStart?: (level: number, options: { resumed: boolean }) => void;
+  /** Called once when a path level is solved. Text it returns is shown in the win dialog. */
+  onLevelComplete?: (result: LevelResult) => void | Promise<string | null | void>;
+  /** Extra header buttons. */
+  children?: ReactNode;
+};
+/** Finished path levels: stars and best time. */
+type Progress = Record<number, { s: number; t: number }>;
 type Effect = { id: number; from: number; cells: Set<number> };
 /** A brick on its way from the number pad (the `from` rectangle) to box `i`. */
 type Flight = { id: number; i: number; from: DOMRect; dragged: boolean };
+/** A brick that has just touched down in box `i`. */
+type Landing = { id: number; i: number };
 type Drag = {
   brick: HTMLElement; startX: number; startY: number; home: DOMRect; boxes: DOMRect[];
   lift: number; moved: boolean; target: number | null;
 };
 
-const FLIGHT_MS = 480;
-const DROP_MS = 260; // a dragged brick is already there, so it only has to settle
+const FLIGHT_MS = 420;
+const LANDING_MS = 1100; // the longest landing in globals.css
+const DROP_MS = 150; // a dragged brick is already there, so it only has to settle
 const NUDGE_MS = 10_000;
 const BOXES = UNITS.slice(18); // the nine 3x3 boxes
 const wantsCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,6 +63,8 @@ const GAME_KEY = 'sudoku.game';
 const BEST_KEY = 'sudoku.best';
 const MUTE_KEY = 'sudoku.muted';
 const TIP_KEY = 'sudoku.dragged';
+const PATH_KEY = 'sudoku.path';
+const STYLE_KEY = 'sudoku.style';
 
 function load<T>(key: string): T | null {
   try {
@@ -60,12 +88,66 @@ function clock(total: number) {
 }
 const isRight = (game: GameState, i: number) => game.v[i] === game.sol[i];
 const isSolved = (game: GameState) => game.v.every((d, i) => d === game.sol[i]);
-const newGame = (l: number, g: number[], sol: number[]): GameState => ({
-  l, g, sol, v: g.slice(), n: Array(81).fill(0), u: [], t: 0, m: 0,
+const newGame = (l: number, g: number[], sol: number[], p?: number, s?: StyleId): GameState => ({
+  l, p, s, g, sol, v: g.slice(), n: Array(81).fill(0), u: [], t: 0, m: 0,
 });
+const newLevel = (level: number) => {
+  const given = [...PATH[level - 1].given].map(Number);
+  return newGame(0, given, solve(given, 1).solution, level);
+};
+const styleOf = (game: GameState | null): StyleId => (game?.p ? PATH[game.p - 1].style : game?.s) ?? 'bricks';
+const styleName = (id: StyleId) => STYLES.find((style) => style.id === id)!.name;
+/** Text that changes size with the art style would shift the layout, so this runs before the browser paints. */
+const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function Icon({ d }: { d: string }) {
   return <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+}
+
+function Stars({ count }: { count: number }) {
+  return (
+    <span className="stars" role="img" aria-label={`${count} of 3 stars`}>
+      {[1, 2, 3].map((n) => (
+        <svg key={n} viewBox="0 0 24 24" className={n <= count ? 'on' : undefined} aria-hidden="true">
+          <path d="M12 2.5l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.4 9.5l6.7-.9z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+/** The bits that scatter when a brick lands. Each style in globals.css turns them into its own material. */
+const BITS = Array.from({ length: 12 }, (_, i) => {
+  const turn = (i + (i % 2) * 0.35) / 12, angle = turn * 2 * Math.PI;
+  return { '--x': Math.cos(angle).toFixed(3), '--y': Math.sin(angle).toFixed(3), '--a': `${(turn * 360).toFixed()}deg`, '--r': ((i * 7) % 12) / 11 } as CSSProperties;
+});
+
+/** Two trays for a card in the Styles window. Between them they show every kind of tile. */
+const SAMPLE: [digit: number, kind: string][][] = [
+  [[7, 'lit'], [2, 'lit'], [5, 'lit'], [1, 'given'], [0, ''], [8, ''], [0, 'peer'], [4, 'given'], [6, 'given']],
+  [[3, 'given'], [9, 'same'], [0, ''], [0, ''], [5, 'given'], [1, ''], [8, 'given'], [2, 'sel'], [0, 'peer']],
+];
+
+function StyleCard({ id, name, chosen, onPick }: { id: StyleId; name: string; chosen: boolean; onPick: () => void }) {
+  return (
+    <button className={`card s-${id}`} data-style={id} aria-pressed={chosen} aria-label={name} autoFocus={chosen} onClick={onPick}>
+      <Wall style={id} still />
+      <span className="mini" aria-hidden="true">
+        <span className="trays">
+          <span className="pair">
+            {SAMPLE.map((cells, t) => (
+              <span key={t} className={t ? 'tray alt' : 'tray'}>
+                {cells.map(([digit, kind], i) => (
+                  <span key={i} className={`c ${kind}`}>{digit > 0 && <span className="brick">{digit}</span>}</span>
+                ))}
+              </span>
+            ))}
+          </span>
+        </span>
+      </span>
+      <span className="name">{name}</span>
+    </button>
+  );
 }
 
 function Dialog({ id, open, onClose, children }: { id: string; open: boolean; onClose: () => void; children: ReactNode }) {
@@ -77,19 +159,24 @@ function Dialog({ id, open, onClose, children }: { id: string; open: boolean; on
   return <dialog id={id} ref={ref} onClose={onClose} aria-labelledby={`${id}-title`}>{children}</dialog>;
 }
 
-export default function Game() {
+export default function Game({ onLevelStart, onLevelComplete, children }: GameProps) {
   const [game, setGame] = useState<GameState | null>(null);
   const [selected, setSelected] = useState(0);
   const [noting, setNoting] = useState(false);
   const [paused, setPaused] = useState(false);
   const [started, setStarted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [dialog, setDialog] = useState<'menu' | 'won' | null>(null);
+  const [dialog, setDialog] = useState<'menu' | 'styles' | 'won' | null>(null);
   const [best, setBest] = useState<Record<string, number>>({});
+  const [progress, setProgress] = useState<Progress>({});
+  const [styleChoice, setStyleChoice] = useState<StyleId | null>(null); // null follows the level
   const [winText, setWinText] = useState('');
+  const [winNote, setWinNote] = useState(''); // what onLevelComplete answered
+  const [won, setWon] = useState(0); // stars for the level just solved
   const [toast, setToast] = useState('');
   const [status, setStatus] = useState('');
   const [effect, setEffect] = useState<Effect | null>(null);
+  const [landings, setLandings] = useState<Landing[]>([]);
   const [canFull, setCanFull] = useState(true);
   const [quiet, setQuiet] = useState(false);
   const [activity, setActivity] = useState(0); // counts clicks, taps and key presses
@@ -111,15 +198,34 @@ export default function Game() {
 
   const solved = !!game && isSolved(game);
   const locked = !game || busy || paused || solved;
+  const style = styleChoice ?? styleOf(game);
+  const open = Math.min(PATH.length, Math.max(0, ...Object.keys(progress).map(Number)) + 1); // the furthest level you can play
+  const callbacks = useRef({ onLevelStart, onLevelComplete });
+  const round = useRef(0); // tells a late answer that its game is over
+  useEffect(() => {
+    callbacks.current = { onLevelStart, onLevelComplete };
+  });
+
+  useBeforePaint(() => {
+    // The style lives on the page itself, so dialogs and anything else on the page can use its colours.
+    document.documentElement.dataset.style = style;
+    setSoundStyle(style);
+    const page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page);
+  }, [style]);
 
   /* ---------- starting and saving ---------- */
-  const begin = useCallback((next: GameState) => {
+  const begin = useCallback((next: GameState, resumed = false) => {
+    round.current++;
+    setWinNote('');
+    if (next.p) callbacks.current.onLevelStart?.(next.p, { resumed });
     setGame(next);
     setSelected(Math.max(0, next.v.indexOf(0)));
     setNoting(false);
     setPaused(false);
     setStarted(false);
     setEffect(null);
+    setLandings([]);
     setFlight(null);
     setHeld(null);
     timers.current.forEach(clearTimeout);
@@ -132,9 +238,17 @@ export default function Game() {
     setTip(load(TIP_KEY) ? null : 'show');
     setCanFull('requestFullscreen' in document.documentElement);
     const saved = load<GameState>(GAME_KEY);
-    if (saved?.sol?.length === 81 && saved.v?.length === 81 && !isSolved(saved)) return begin(saved);
-    const { given, solution } = makePuzzle(0);
-    begin(newGame(0, given, solution));
+    const path = load<Progress>(PATH_KEY);
+    setProgress(path ?? {});
+    const choice = load<StyleId>(STYLE_KEY);
+    if (STYLES.some(({ id }) => id === choice)) setStyleChoice(choice);
+    if (saved?.sol?.length === 81 && saved.v?.length === 81 && !isSolved(saved) && (!saved.p || PATH[saved.p - 1]?.given === saved.g.join(''))) {
+      begin(saved, true);
+      if (!path && !saved.p) setDialog('menu'); // a game from before there were levels
+      return;
+    }
+    const done = Math.max(0, ...Object.keys(path ?? {}).map(Number));
+    begin(newLevel(Math.min(PATH.length, done + 1)));
   }, [begin]);
 
   useEffect(() => {
@@ -155,18 +269,18 @@ export default function Game() {
     if (game) store(GAME_KEY, game);
   }, [game]);
 
-  const running = started && !locked && dialog !== 'menu';
+  const running = started && !locked && dialog !== 'menu' && dialog !== 'styles';
   useEffect(() => {
     if (!running) return;
     const timer = setInterval(() => {
-      if (!document.hidden) setGame((g) => g && { ...g, t: g.t + 1 });
+      if (!document.hidden && !document.querySelector('dialog[open]')) setGame((g) => g && { ...g, t: g.t + 1 });
     }, 1000);
     return () => clearInterval(timer);
   }, [running]);
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(''), 1900);
+    const timer = setTimeout(() => setToast(''), 1500 + toast.length * 35);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -204,15 +318,34 @@ export default function Game() {
     return () => clearTimeout(timer);
   }, [activity, idle, values]);
 
+  function startLevel(level: number) {
+    if (busy || level > open) return;
+    setSoundStyle(styleChoice ?? PATH[level - 1].style); // the new level's fanfare uses its own instruments
+    play('level');
+    setDialog(null);
+    begin(newLevel(level));
+  }
+
+  function pickStyle(next: StyleId | null) {
+    setDialog(null);
+    setStyleChoice(next);
+    store(STYLE_KEY, next);
+    setSoundStyle(next ?? styleOf(game));
+    play('intro');
+  }
+
+  /** Free play: a random puzzle at a chosen difficulty. */
   function start(level: number) {
     if (busy) return;
+    const others = STYLES.filter(({ id }) => id !== style), look = others[Math.floor(Math.random() * others.length)].id;
+    setSoundStyle(styleChoice ?? look);
     play('level');
     setDialog(null);
     setBusy(true);
     setToast('Setting up a new puzzle');
     setTimeout(() => {
       const { given, solution } = makePuzzle(level);
-      begin(newGame(level, given, solution));
+      begin(newGame(level, given, solution, undefined, look));
       setBusy(false);
       setToast('');
     }, 60);
@@ -249,6 +382,14 @@ export default function Game() {
     );
   }
 
+  /** The brick settles into box `i` in the way of its art style. */
+  function settle(i: number) {
+    if (wantsCalm()) return;
+    const id = ++nextId.current;
+    setLandings((all) => [...all.filter((landing) => landing.i !== i), { id, i }]);
+    timers.current.push(setTimeout(() => setLandings((all) => all.filter((landing) => landing.id !== id)), LANDING_MS));
+  }
+
   useLayoutEffect(() => {
     if (!flight) return;
     const brick = board.current?.querySelector(`[data-i="${flight.i}"] .brick`);
@@ -257,21 +398,18 @@ export default function Game() {
     const x = from.left + from.width / 2 - to.left - to.width / 2;
     const y = from.top + from.height / 2 - to.top - to.height / 2;
     const size = Math.min(1.8, Math.max(0.6, from.width / to.width));
-    const side = to.width * (x < 0 ? -0.16 : 0.16); // it touches down slightly to the side, then slides home
     const high = `0 ${to.height * 0.4}px ${to.height * 0.35}px #04182880`;
     const low = `0 ${to.height * 0.08}px ${to.height * 0.08}px #04182880`;
     const start = `translate(${x}px,${y}px) scale(${size})`;
-    const above = { transform: `translate(${side}px,${-to.height * 0.22}px) scale(1.06)`, boxShadow: high, easing: 'ease-in-out' };
-    const down = { transform: `translate(${side}px,0)`, boxShadow: low, easing: 'ease-out' };
+    const down = { transform: 'none', boxShadow: low }; // `settle` takes over from here
     const animation = brick.animate(
       flight.dragged
-        ? [{ transform: start, boxShadow: high, easing: 'ease-in-out' }, { ...down, offset: 0.55 }, { transform: 'none' }]
+        ? [{ transform: start, boxShadow: high, easing: 'ease-in' }, down]
         : [
             { transform: start, boxShadow: low, easing: 'ease-out' },
-            { transform: `translate(${x}px,${y - to.height * 0.16}px) scale(${size})`, boxShadow: high, offset: 0.16, easing: 'cubic-bezier(.45,0,.3,1)' },
-            { ...above, offset: 0.68 },
-            { ...down, offset: 0.85 },
-            { transform: 'none' },
+            { transform: `translate(${x}px,${y - to.height * 0.16}px) scale(${size})`, boxShadow: high, offset: 0.18, easing: 'cubic-bezier(.45,0,.3,1)' },
+            { transform: `translateY(${-to.height * 0.3}px) scale(1.1)`, boxShadow: high, offset: 0.8, easing: 'ease-in' },
+            down,
           ],
       { duration: flight.dragged ? DROP_MS : FLIGHT_MS, id: 'flight' },
     );
@@ -321,6 +459,7 @@ export default function Game() {
     if (won) recordWin(next);
     fly(i, d, dropped, () => {
       play('fit', { digit: d });
+      settle(i);
       if (!finished.length) return;
       play('line', { lines: won ? 3 : finished.length });
       setEffect({ id: ++nextId.current, from: i, cells: new Set(won ? CELLS : finished.flat()) });
@@ -329,7 +468,29 @@ export default function Game() {
     return true;
   }
 
-  function recordWin({ l, t }: GameState) {
+  function recordLevel(level: number, { t, m, v }: GameState) {
+    const stars = starsFor(level, t, m), old = progress[level];
+    setWon(stars);
+    setWinText(
+      !old ? `Target time ${clock(PATH[level - 1].target)}, at most ${MISTAKES_FOR_STAR} mistakes.`
+        : t < old.t ? `New best time. The old one was ${clock(old.t)}.`
+          : `Your best time is ${clock(old.t)}.`,
+    );
+    const next = { ...progress, [level]: { s: Math.max(stars, old?.s ?? 0), t: Math.min(t, old?.t ?? t) } };
+    setProgress(next);
+    store(PATH_KEY, next);
+    const id = round.current;
+    Promise.resolve(callbacks.current.onLevelComplete?.({ level, seconds: t, mistakes: m, stars, values: v.slice() })).then(
+      (text) => {
+        if (text && id === round.current) setWinNote(text);
+      },
+      () => {}, // the game doesn't depend on whoever is listening
+    );
+  }
+
+  function recordWin(finished: GameState) {
+    if (finished.p) return recordLevel(finished.p, finished);
+    const { l, t } = finished;
     const { name } = LEVELS[l];
     const old = best[name];
     if (old && t >= old) return setWinText(`Your best ${name} time is ${clock(old)}.`);
@@ -359,11 +520,15 @@ export default function Game() {
   }
 
   async function toggleFull() {
+    const page = document.documentElement;
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
+      if (document.fullscreenElement) return await document.exitFullscreen();
+      if (!document.fullscreenEnabled) throw new Error('blocked');
+      // Some embedded windows never answer, so don't wait for them forever.
+      await Promise.race([page.requestFullscreen(), new Promise((done) => setTimeout(done, 1500))]);
+      if (!document.fullscreenElement) throw new Error('ignored');
     } catch {
-      setToast('Full screen is blocked here. Open the game in its own tab.');
+      setToast('This window blocks full screen. Open the game in its own browser tab, or press F11.');
     }
   }
 
@@ -452,7 +617,7 @@ export default function Game() {
 
   /* ---------- keyboard ---------- */
   function onKey(e: KeyboardEvent) {
-    if (dialog || !game) return;
+    if (dialog || !game || document.querySelector('dialog[open]')) return;
     const key = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && key === 'z') {
       e.preventDefault();
@@ -476,6 +641,7 @@ export default function Game() {
     } else if (key === 'n') setNoting(!noting);
     else if (key === 'u') undo();
     else if (key === 'm') toggleSound();
+    else if (key === 's') setDialog('styles');
   }
   const keyHandler = useRef(onKey);
   useEffect(() => {
@@ -495,17 +661,21 @@ export default function Game() {
     [game, airborne],
   );
   const chosen = game?.v[selected] ?? 0;
+  const level = game?.p;
+  const heading = level ? `Level ${level}` : LEVELS[game?.l ?? 0].name;
   const nextLevel = Math.min((game?.l ?? 0) + 1, LEVELS.length - 1);
 
   function cell(i: number) {
     const d = game?.v[i] ?? 0, notes = game?.n[i] ?? 0;
     const bad = !!game && d > 0 && !isRight(game, i);
     const flying = i === airborne;
-    const hopping = !!effect?.cells.has(i);
+    const landing = flying ? undefined : landings.find((l) => l.i === i);
+    const hopping = !!effect?.cells.has(i) && i !== effect.from; // that one is busy landing
     const names = ['c'];
     if (game?.g[i]) names.push('given');
     if (bad && !flying) names.push('bad');
     if (flying) names.push('flying');
+    if (landing) names.push('landed');
     if (i === target) names.push('target');
     if (i === nudge) names.push('nudge');
     if (lit.has(i)) names.push('lit');
@@ -528,6 +698,7 @@ export default function Game() {
         aria-current={i === selected || undefined}
         onClick={() => tapBox(i)}
       >
+        {landing && <span key={landing.id} className="fx">{BITS.map((bit, n) => <i key={n} style={bit} />)}</span>}
         {d > 0 && (
           <span key={hopping ? `hop${effect!.id}` : 'brick'} className={hopping ? 'brick hop' : 'brick'} style={wave}>{d}</span>
         )}
@@ -542,23 +713,28 @@ export default function Game() {
 
   return (
     <>
-      <main id="app" ref={app}>
+      {game && <Wall style={style} />}
+      <main id="app" className={`s-${style}`} ref={app}>
         <header>
           <h1>Sudoku</h1>
           <button id="sound" className="ic" aria-label="Sound" aria-pressed={!quiet} title="Sound (M)" onClick={toggleSound}>
             <Icon d={quiet ? 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6' : 'M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'} />
           </button>
-          <button id="new" onClick={() => !busy && setDialog('menu')}>New game</button>
+          <button id="new" onClick={() => !busy && setDialog('menu')}>Levels</button>
+          <button id="look" className="ic" aria-label="Art styles" title="Art styles (S)" onClick={() => !busy && setDialog('styles')}>
+            <Icon d="M12 3a9 9 0 1 0 0 18c1.7 0 2.200-1.200 1.600-2.400-.7-1.400.2-2.800 1.800-2.800H18a3 3 0 0 0 3-3C21 7 17 3 12 3zM7.500 11.500h.01M10.500 7.500h.01M15.500 8h.01" />
+          </button>
           <button id="pause" className="ic" aria-label={paused ? 'Resume' : 'Pause'} onClick={togglePause}><Icon d="M8 5v14M16 5v14" /></button>
           {canFull && (
             <button id="full" className="ic" aria-label="Full screen" title="Full screen (F)" onClick={toggleFull}>
               <Icon d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
             </button>
           )}
+          {children && <div id="extra">{children}</div>}
         </header>
         <div id="stats">
           <b id="time">{clock(game?.t ?? 0)}</b>
-          <span id="lvl">{LEVELS[game?.l ?? 0].name}</span>
+          <span id="lvl">{game && `${heading}, ${styleName(style)}`}</span>
           <span id="mist">{game?.m === 1 ? '1 mistake' : `${game?.m ?? 0} mistakes`}</span>
           {tip && <p id="tip" className={tip}>Drag a number onto a box, or pick a box and then a number.</p>}
         </div>
@@ -567,7 +743,7 @@ export default function Game() {
             {BOXES.map((cells, b) => (
               <div
                 key={b}
-                className={`tray${b % 2 ? ' alt' : ''}${airborne !== undefined && cells.includes(airborne) ? ' up' : ''}`}
+                className={`tray${b % 2 ? ' alt' : ''}${cells.some((i) => i === airborne || landings.some((l) => l.i === i)) ? ' up' : ''}`}
               >
                 {cells.map(cell)}
               </div>
@@ -612,11 +788,38 @@ export default function Game() {
       <div className="sr" aria-live="polite">{status}</div>
 
       <Dialog id="menu" open={dialog === 'menu'} onClose={() => setDialog((d) => (d === 'menu' ? null : d))}>
-        <h2 id="menu-title">New game</h2>
-        <p>Pick a level. This replaces the puzzle you have open.</p>
+        <h2 id="menu-title">Levels</h2>
+        <p>Every level has its own look and sounds. Solve one to open the next.</p>
+        {CHAPTERS.map((chapter, c) => (
+          <section key={chapter.name}>
+            <h3>{chapter.name}</h3>
+            <div className="path">
+              {PATH.filter((step) => step.chapter === c).map((step) => {
+                const done = progress[step.level], shut = step.level > open;
+                return (
+                  <button
+                    key={step.level}
+                    className={`step${done ? ' done' : ''}`}
+                    data-style={step.style}
+                    data-level={step.level}
+                    disabled={shut}
+                    autoFocus={step.level === (level ?? open)}
+                    aria-current={step.level === level || undefined}
+                    aria-label={`Level ${step.level}, ${styleName(step.style)}${shut ? ', locked' : done ? `, ${done.s} of 3 stars, best ${clock(done.t)}` : ''}`}
+                    onClick={() => startLevel(step.level)}
+                  >
+                    <span className="face">{step.level}</span>
+                    {shut ? <Icon d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z" /> : <Stars count={done?.s ?? 0} />}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+        <h3>Free play</h3>
         <div id="levels">
           {LEVELS.map(({ name, about }, l) => (
-            <button key={name} data-l={l} aria-current={l === game?.l || undefined} onClick={() => start(l)}>
+            <button key={name} data-l={l} aria-current={(!level && l === game?.l) || undefined} onClick={() => start(l)}>
               <b>{name}</b><small>{about}</small><i>{best[name] !== undefined && `Best ${clock(best[name])}`}</i>
             </button>
           ))}
@@ -626,7 +829,7 @@ export default function Game() {
             id="again"
             onClick={() => {
               setDialog(null);
-              if (game) begin(newGame(game.l, game.g, game.sol));
+              if (game) begin(newGame(game.l, game.g, game.sol, game.p, game.s));
             }}
           >
             Restart this puzzle
@@ -635,19 +838,42 @@ export default function Game() {
         </div>
       </Dialog>
 
+      <Dialog id="styles" open={dialog === 'styles'} onClose={() => setDialog((d) => (d === 'styles' ? null : d))}>
+        <h2 id="styles-title">Art styles</h2>
+        <div className="cards">
+          {dialog === 'styles' && STYLES.map(({ id, name }) => (
+            <StyleCard key={id} id={id} name={name} chosen={id === style} onPick={() => pickStyle(id)} />
+          ))}
+        </div>
+        <div className="row">
+          <button aria-pressed={!styleChoice} onClick={() => pickStyle(null)}>Change with each level</button>
+          <button onClick={() => setDialog(null)}>Close</button>
+        </div>
+      </Dialog>
+
       <Dialog id="won" open={dialog === 'won'} onClose={() => setDialog((d) => (d === 'won' ? null : d))}>
-        <h2 id="won-title">Solved!</h2>
+        <h2 id="won-title">{level ? `Level ${level} solved!` : 'Solved!'}</h2>
+        {level && <Stars count={won} />}
         <p>{winText}</p>
         <dl>
           <div><dt>Time</dt><dd>{clock(game?.t ?? 0)}</dd></div>
           <div><dt>Mistakes</dt><dd>{game?.m ?? 0}</dd></div>
         </dl>
-        <button className="main" id="next" onClick={() => start(nextLevel)}>
-          {nextLevel === game?.l ? `Play ${LEVELS[nextLevel].name} again` : `Next level: ${LEVELS[nextLevel].name}`}
-        </button>
+        {winNote && <p id="note" role="status">{winNote}</p>}
+        {level === PATH.length ? (
+          <button className="main" id="next" onClick={() => setDialog('menu')}>That was the last level. See them all</button>
+        ) : level ? (
+          <button className="main" id="next" onClick={() => startLevel(level + 1)}>
+            Next: level {level + 1}, {styleName(PATH[level].style)}
+          </button>
+        ) : (
+          <button className="main" id="next" onClick={() => start(nextLevel)}>
+            {nextLevel === game?.l ? `Play ${LEVELS[nextLevel].name} again` : `Next: ${LEVELS[nextLevel].name}`}
+          </button>
+        )}
         <div className="row">
           <button id="see" onClick={() => setDialog(null)}>See board</button>
-          <button id="choose" onClick={() => setDialog('menu')}>Pick a level</button>
+          <button id="choose" onClick={() => setDialog('menu')}>All levels</button>
         </div>
       </Dialog>
     </>

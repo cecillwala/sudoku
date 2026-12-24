@@ -1,5 +1,5 @@
-import Game from '@/components/Game';
+import Play from '@/components/Play';
 
 export default function Page() {
-  return <Game />;
+  return <Play />;
 }

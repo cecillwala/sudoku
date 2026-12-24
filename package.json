@@ -2,16 +2,37 @@
   "name": "sudoku",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "typecheck": "tsc --noEmit" },
-  "engines": { "node": ">=20.9.0" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "dependencies": {
     "@fontsource-variable/rubik": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
+    "@fontsource/quicksand": "^5.3.1",
+    "@fontsource/rubik-wet-paint": "^5.3.1",
+    "@fontsource/sedgwick-ave-display": "^5.3.1",
+    "@fontsource/silkscreen": "^5.3.1",
+    "@fontsource/tilt-neon": "^5.3.1",
+    "@fontsource/zilla-slab": "^5.3.1",
+    "better-auth": "^1.7.31",
+    "kysely": "^0.29.10",
     "next": "^16.5.3",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^5.9.0"

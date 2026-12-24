@@ -1,0 +1,27 @@
+/* Colours come from the art style in play, with the original blue as a fallback. */
+#scoreboard{--line:color-mix(in srgb,var(--panel-ink,#10273d) 18%,transparent);width:min(460px,calc(100vw - 32px));color:var(--panel-ink,#10273d);background:var(--panel,#fff)}
+#scoreboard[open]{display:flex;flex-direction:column;gap:14px;overflow:hidden}
+#scoreboard header{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px;color:inherit}
+#scoreboard h2,#scoreboard p{margin:0;color:inherit}
+#scoreboard :is(select,input,button){font:inherit;min-height:44px;border-radius:12px}
+#scoreboard :is(select,input){padding:0 12px;color:inherit;background:transparent;border:2px solid var(--line);-webkit-user-select:text;user-select:text}
+#scoreboard option{color:#10273d;background:#fff}
+#scoreboard button{padding:0 16px;color:var(--key-ink,#10273d);background:var(--key,#e6edf3)}
+#scoreboard button:disabled{opacity:.6;cursor:default}
+#scoreboard .close{flex:none;color:var(--accent-ink,#10273d);background:var(--accent,#ffd23f);font-weight:500}
+#scoreboard .list{flex:1 1 auto;min-height:96px;overflow:auto;overscroll-behavior:contain}
+#scoreboard table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#scoreboard th{position:sticky;top:0;background:var(--panel,#fff);font-size:14px;font-weight:400;text-align:left}
+#scoreboard :is(th,td){padding:9px 8px;border-bottom:1px solid var(--line)}
+#scoreboard :is(th,td):nth-child(n+3){text-align:right}
+#scoreboard td:nth-child(2){width:100%;overflow-wrap:anywhere}
+#scoreboard .you td{color:var(--accent-ink,#10273d);background:var(--accent,#ffd23f)}
+#scoreboard section{display:grid;gap:10px}
+#scoreboard .row{margin-top:6px}
+#scoreboard .row input{flex:1;width:0}
+#scoreboard .row button{flex:none}
+/* Google asks for its own colours on this button, whatever the art style. */
+#scoreboard .google{display:flex;align-items:center;justify-content:center;gap:10px;color:#1f1f1f;background:#fff;border:1px solid #747775}
+#scoreboard .google svg{width:20px;height:20px}
+#scoreboard [role=alert]{font-weight:500}
+@media(max-width:400px){#scoreboard .row{flex-wrap:wrap}#scoreboard .row input{flex-basis:100%}#scoreboard .row button{flex:1}}

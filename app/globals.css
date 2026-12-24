@@ -1,33 +1,108 @@
-:root{color-scheme:light;--ink:#10273d;--blue:#0b5cad;--red:#d3172e;--sun:#ffd23f}
+/* ---------- Art styles ----------
+   Each style is one set of variables. A tile is `top` (its face), `edge` (its side) and `num` (its number):
+   given numbers, yours (mine), finished lines (lit), matches (same), the selected box (sel) and mistakes (bad).
+   The matching instruments are in lib/sound.ts. */
+:root,[data-style=bricks]{--font:"Rubik Variable","Trebuchet MS",system-ui,sans-serif;--num-size:1;--round:16%;--tray-round:2.2cqmin;--btn-round:12px;--gloss:linear-gradient(#ffffff80,#ffffff00 55%);--grain:none;--carve:none;--page:#0b3f61;--page-ink:#fff;--page-soft:#cfe6f5;--panel:#fff;--panel-ink:#10273d;--panel-soft:#3d566d;--panel-key:#dcebf8;--key:#f3f7fa;--key-edge:#a9bccb;--key-ink:#10273d;--tool:#1b567a;--tool-edge:#0a2f49;--tool-ink:#fff;--accent:#ffd23f;--accent-ink:#10273d;--accent-edge:#a87e10;--tray:linear-gradient(#5cacd9,#4392c2);--tray-edge:#1d5a80;--tray-alt:linear-gradient(#2f749f,#235f86);--tray-alt-edge:#0d3650;--pit:#24648c;--near:#8fcdf0;--pit-alt:#123f5c;--near-alt:#4a9bcb;--pit-sel:#0a2f49;--note:#d6e8f5;--given:#f3f7fa;--given-peer:#dfebf5;--given-edge:#a9bccb;--given-num:#10273d;--mine:#c5e2fa;--mine-peer:#b0d7f7;--mine-edge:#6f9fc6;--mine-num:#0a4c90;--lit:#ffe07a;--lit-edge:#cf9d1c;--lit-num:#10273d;--same:#74b6ef;--same-edge:#2f72ab;--same-num:#06294a;--sel:#1f7ad1;--sel-edge:#0b437b;--sel-num:#fff;--bad:#e2354a;--bad-edge:#8d0f20;--bad-num:#fff;--off:#2a5f80;--off-num:#a9c9dd;--flash:#fff6d0;--glow:#ffe98fd9;--wall-1:color-mix(in srgb,var(--page),#7cc4ee 9%);--wall-2:color-mix(in srgb,var(--page),#7cc4ee 18%);--wall-3:color-mix(in srgb,var(--page),#7cc4ee 29%)}
+[data-style=wood]{--font:"Zilla Slab",Georgia,serif;--num-size:1.12;--round:9%;--tray-round:1.4cqmin;--btn-round:8px;--gloss:linear-gradient(#ffffff40,#ffffff00 40%);--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .16' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .62 -.24'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");--carve:0 .03em 0 #ffffff80;--page:#22392f;--page-ink:#f7ecd6;--page-soft:#cfd9c6;--panel:#f7ecd6;--panel-ink:#33210f;--panel-soft:#5f4a33;--panel-key:#e8d3ab;--key:#ecd3a4;--key-edge:#a07a45;--key-ink:#33210f;--tool:#7a4a26;--tool-edge:#3d2210;--tool-ink:#fff3dc;--accent:#f2b63c;--accent-ink:#33210f;--accent-edge:#8f620f;--tray:#9a6236;--tray-edge:#4e2c14;--tray-alt:#6b3f20;--tray-alt-edge:#331a0a;--pit:#5a3418;--near:#c08a55;--pit-alt:#3f230f;--near-alt:#9c6a3b;--pit-sel:#241206;--note:#f6e3c2;--given:#ecd3a4;--given-peer:#f4e1bd;--given-edge:#a07a45;--given-num:#33210f;--mine:#a34f27;--mine-peer:#ab562c;--mine-edge:#5c260e;--mine-num:#fff3dc;--lit:#f5c04a;--lit-edge:#a8741a;--lit-num:#33210f;--same:#a9bf78;--same-edge:#647a37;--same-num:#1f2b0c;--sel:#2c6a4c;--sel-edge:#133a27;--sel-num:#fff;--bad:#b01f2a;--bad-edge:#5e0a12;--bad-num:#fff;--off:#4a5a45;--off-num:#d5dcc8;--flash:#ffe9b0;--glow:#ffd98ac0;--wall-1:color-mix(in srgb,var(--page),#9fc4a0 7%);--wall-2:color-mix(in srgb,var(--page),#9fc4a0 13%);--wall-3:color-mix(in srgb,var(--page),#9fc4a0 19%)}
+[data-style=candy]{--font:"Fredoka","Rubik Variable",sans-serif;--num-size:1.08;--round:40%;--tray-round:5cqmin;--btn-round:20px;--gloss:radial-gradient(60% 34% at 50% 17%,#fffffff2 30%,#ffffff00 72%);--grain:none;--carve:none;--page:#ffd3e4;--page-ink:#5c1440;--page-soft:#7d2c5c;--panel:#fff5fa;--panel-ink:#5c1440;--panel-soft:#80406a;--panel-key:#ffdcea;--key:#fff8fc;--key-edge:#e58fb8;--key-ink:#6b1748;--tool:#b8246f;--tool-edge:#7a0f46;--tool-ink:#fff;--accent:#ffd84d;--accent-ink:#5c1440;--accent-edge:#d19a00;--tray:#f283b1;--tray-edge:#c54d83;--tray-alt:#b98af0;--tray-alt-edge:#8250c4;--pit:#bd3f79;--near:#ffc4db;--pit-alt:#8f5bd0;--near-alt:#dfc6ff;--pit-sel:#6b1748;--note:#fff;--given:#fff8fc;--given-peer:#ffeaf3;--given-edge:#dc93b6;--given-num:#6b1748;--mine:#8ce6cf;--mine-peer:#a6f0dc;--mine-edge:#3fae93;--mine-num:#0a4d42;--lit:#ffdc55;--lit-edge:#dc9f0d;--lit-num:#5c1440;--same:#8fcbff;--same-edge:#4a8fd0;--same-num:#0c3767;--sel:#6a35c9;--sel-edge:#3f1789;--sel-num:#fff;--bad:#d8182f;--bad-edge:#8a0a1a;--bad-num:#fff;--off:#f0b3cc;--off-num:#7d2c5c;--flash:#fffbe0;--glow:#fff3a8;--wall-1:color-mix(in srgb,var(--page),#ff6fa8 13%);--wall-2:color-mix(in srgb,var(--page),#ff6fa8 24%);--wall-3:color-mix(in srgb,var(--page),#ff6fa8 34%)}
+[data-style=paper]{--font:"Patrick Hand","Rubik Variable",cursive;--num-size:1.26;--round:5%;--tray-round:.6cqmin;--btn-round:4px;--gloss:none;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");--carve:none;--page:#f3ead7;--page-ink:#33302a;--page-soft:#544e43;--panel:#fffdf6;--panel-ink:#33302a;--panel-soft:#625c50;--panel-key:#ebe1cb;--key:#fffdf6;--key-edge:#c9bda3;--key-ink:#33302a;--tool:#35606b;--tool-edge:#1f3e46;--tool-ink:#fffdf6;--accent:#ffcf4a;--accent-ink:#33302a;--accent-edge:#b98a13;--tray:#86b3a7;--tray-edge:#5b877b;--tray-alt:#e39274;--tray-alt-edge:#b5664a;--pit:#4f7d71;--near:#b9d6ce;--pit-alt:#b05c40;--near-alt:#f6c8b4;--pit-sel:#2f4a43;--note:#fffdf6;--given:#fffdf6;--given-peer:#f6efdf;--given-edge:#c4b89d;--given-num:#33302a;--mine:#d3e4f5;--mine-peer:#c4daf0;--mine-edge:#8fadca;--mine-num:#1b4a87;--lit:#ffdb6b;--lit-edge:#cf9f2a;--lit-num:#33302a;--same:#a5cdee;--same-edge:#6694ba;--same-num:#143659;--sel:#2b5f9e;--sel-edge:#173c69;--sel-num:#fff;--bad:#c2321f;--bad-edge:#7d1a0d;--bad-num:#fff;--off:#ddd0b5;--off-num:#625c50;--flash:#fff6cf;--glow:#fff0a6;--wall-1:color-mix(in srgb,var(--page),#8a9c7c 12%);--wall-2:color-mix(in srgb,var(--page),#8a9c7c 22%);--wall-3:color-mix(in srgb,var(--page),#8a9c7c 30%)}
+[data-style=arcade]{--font:"Silkscreen","Rubik Variable",monospace;--num-size:1.12;--round:0%;--tray-round:0px;--btn-round:0px;--gloss:none;--grain:none;--carve:none;--page:#d3cec2;--page-ink:#26251f;--page-soft:#3f3c35;--panel:#ecf3c4;--panel-ink:#0f2f0f;--panel-soft:#3b5626;--panel-key:#cbd993;--key:#f4f1e8;--key-edge:#8e897b;--key-ink:#26251f;--tool:#8f1f5c;--tool-edge:#520c32;--tool-ink:#fff;--accent:#f7bd1a;--accent-ink:#26251f;--accent-edge:#96700a;--tray:#9fb253;--tray-edge:#5e6d28;--tray-alt:#7f9240;--tray-alt-edge:#47541c;--pit:#617030;--near:#c6d587;--pit-alt:#55662a;--near-alt:#abbf62;--pit-sel:#12320f;--note:#f4fbd0;--given:#1d4a1c;--given-peer:#2a5c26;--given-edge:#0b260b;--given-num:#e8f6a9;--mine:#eff8bf;--mine-peer:#e2f0a0;--mine-edge:#8b9c48;--mine-num:#143c14;--lit:#f7bd1a;--lit-edge:#96700a;--lit-num:#2a1e00;--same:#8fd64a;--same-edge:#4b8a1c;--same-num:#0d2c0b;--sel:#2540c4;--sel-edge:#101f70;--sel-num:#fff;--bad:#c41f2b;--bad-edge:#6b0a12;--bad-num:#fff;--off:#b4ae9f;--off-num:#4f4b40;--flash:#fff;--glow:#fff6b0;--wall-1:color-mix(in srgb,var(--page),#7d8a4a 14%);--wall-2:color-mix(in srgb,var(--page),#7d8a4a 26%);--wall-3:color-mix(in srgb,var(--page),#7d8a4a 36%)}
+[data-style=ice]{--font:"Quicksand","Rubik Variable",sans-serif;--num-size:1.08;--round:12%;--tray-round:2.8cqmin;--btn-round:14px;--gloss:linear-gradient(128deg,#ffffffd9 0 26%,#ffffff33 26.5% 58%,#ffffff00 58.5%);--grain:none;--carve:none;--page:#d9edf7;--page-ink:#0f3a55;--page-soft:#2c556e;--panel:#f6fcff;--panel-ink:#0f3a55;--panel-soft:#3f6980;--panel-key:#d9eef9;--key:#fbfeff;--key-edge:#9cc6dc;--key-ink:#0f3a55;--tool:#2a7ba5;--tool-edge:#124d6c;--tool-ink:#fff;--accent:#ffd873;--accent-ink:#0f3a55;--accent-edge:#c39324;--tray:linear-gradient(140deg,#c3e4f3,#93c8e2);--tray-edge:#6aa5c4;--tray-alt:linear-gradient(140deg,#8dbfdb,#669fc3);--tray-alt-edge:#3f7698;--pit:#3b799d;--near:#dcf2fb;--pit-alt:#356f93;--near-alt:#b5dcef;--pit-sel:#0f3a55;--note:#fff;--given:#eef8fd;--given-peer:#fff;--given-edge:#98bfd4;--given-num:#0f3a55;--mine:#8fe0ea;--mine-peer:#a9ecf3;--mine-edge:#45a0ae;--mine-num:#064a57;--lit:#ffe08a;--lit-edge:#cfa23a;--lit-num:#3d2f05;--same:#78b9f2;--same-edge:#3a7ab4;--same-num:#06294a;--sel:#155e9c;--sel-edge:#08365e;--sel-num:#fff;--bad:#c4264a;--bad-edge:#760f27;--bad-num:#fff;--off:#b9d8e7;--off-num:#33607a;--flash:#fff;--glow:#fff;--wall-1:color-mix(in srgb,var(--page),#4d9cc4 12%);--wall-2:color-mix(in srgb,var(--page),#4d9cc4 22%);--wall-3:color-mix(in srgb,var(--page),#4d9cc4 32%)}
+[data-style=stone]{--font:"Cinzel",Georgia,serif;--num-size:1.12;--round:7%;--tray-round:1cqmin;--btn-round:6px;--gloss:linear-gradient(#ffffff4d,#ffffff00 30%);--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 -.36'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");--carve:0 .035em 0 #ffffff59;--page:#542b20;--page-ink:#f7e8cf;--page-soft:#e0c4a5;--panel:#f3e7d0;--panel-ink:#3a2a1c;--panel-soft:#66503a;--panel-key:#e0cda9;--key:#e8dcc3;--key-edge:#9c8765;--key-ink:#3a2a1c;--tool:#7d5a38;--tool-edge:#3f2a16;--tool-ink:#fff6e4;--accent:#f0b93a;--accent-ink:#3a2a1c;--accent-edge:#8f6810;--tray:#c7a574;--tray-edge:#80623a;--tray-alt:#a07a4c;--tray-alt-edge:#5b4121;--pit:#7d5a35;--near:#e6d1a8;--pit-alt:#5f4224;--near-alt:#cba97a;--pit-sel:#2a1a0c;--note:#fff3dc;--given:#e8dcc3;--given-peer:#f3ead7;--given-edge:#a08c6b;--given-num:#3a2a1c;--mine:#2b7259;--mine-peer:#327e63;--mine-edge:#123f2f;--mine-num:#fff;--lit:#f0b93a;--lit-edge:#97700f;--lit-num:#3a2a1c;--same:#9ccfb3;--same-edge:#558a6c;--same-num:#0f3526;--sel:#2d2833;--sel-edge:#0e0b12;--sel-num:#fff;--bad:#a3211c;--bad-edge:#570b08;--bad-num:#fff;--off:#75483a;--off-num:#ecd2b6;--flash:#ffe9ad;--glow:#ffd676c0;--wall-1:color-mix(in srgb,var(--page),#e8b27c 7%);--wall-2:color-mix(in srgb,var(--page),#e8b27c 13%);--wall-3:color-mix(in srgb,var(--page),#e8b27c 19%)}
+[data-style=neon]{--font:"Tilt Neon","Rubik Variable",sans-serif;--num-size:1.1;--round:22%;--tray-round:3cqmin;--btn-round:16px;--gloss:none;--grain:none;--carve:none;--page:#0b0b16;--page-ink:#eef0ff;--page-soft:#a9aed6;--panel:#16162b;--panel-ink:#eef0ff;--panel-soft:#b3b8dc;--panel-key:#26264a;--key:#1e1e3c;--key-edge:#6f7ae0;--key-ink:#eef0ff;--tool:#1e1e3c;--tool-edge:#ff4fb0;--tool-ink:#ffd9ee;--accent:#ffe24a;--accent-ink:#1a1500;--accent-edge:#ffe24a;--tray:#14142c;--tray-edge:#35e6ff;--tray-alt:#1b1130;--tray-alt-edge:#ff4fb0;--pit:#08080f;--near:#26305a;--pit-alt:#0a0610;--near-alt:#432450;--pit-sel:#000;--note:#d5daff;--given:#1f2145;--given-peer:#2b2f5e;--given-edge:#8b96f0;--given-num:#eef0ff;--mine:#0c2b38;--mine-peer:#123b4c;--mine-edge:#35e6ff;--mine-num:#8df3ff;--lit:#332c08;--lit-edge:#ffe24a;--lit-num:#ffee8f;--same:#0f5168;--same-edge:#8df3ff;--same-num:#e6fdff;--sel:#2fd9ee;--sel-edge:#c9f9ff;--sel-num:#03242a;--bad:#d01c30;--bad-edge:#ff8a94;--bad-num:#fff;--off:#14142c;--off-num:#8f95c4;--flash:#fff6c2;--glow:#ffe24a;--wall-1:color-mix(in srgb,var(--page),#7a6cff 9%);--wall-2:color-mix(in srgb,var(--page),#7a6cff 24%);--wall-3:color-mix(in srgb,var(--page),#7a6cff 36%)}
+[data-style=graffiti]{--font:"Sedgwick Ave Display","Rubik Variable",cursive;--num-size:1.3;--round:13%;--tray-round:1.6cqmin;--btn-round:10px;--gloss:linear-gradient(115deg,#ffffff66 0 18%,#ffffff00 18.5%);--grain:none;--carve:none;--page:#474b57;--page-ink:#fff;--page-soft:#f0f1f5;--panel:#fbfaf5;--panel-ink:#15161c;--panel-soft:#4c4f5c;--panel-key:#e6e4da;--key:#fbfaf5;--key-edge:#15161c;--key-ink:#15161c;--tool:#5b21b6;--tool-edge:#15161c;--tool-ink:#fff;--accent:#d9f03a;--accent-ink:#15161c;--accent-edge:#15161c;--tray:#ff7a2e;--tray-edge:#15161c;--tray-alt:#1fa3d8;--tray-alt-edge:#15161c;--pit:#a8400c;--near:#ffc79c;--pit-alt:#0c5576;--near-alt:#a5def5;--pit-sel:#15161c;--note:#fff;--given:#fbfaf5;--given-peer:#fff3dc;--given-edge:#15161c;--given-num:#15161c;--mine:#ffb3dc;--mine-peer:#ffc8e6;--mine-edge:#15161c;--mine-num:#6b0f45;--lit:#d9f03a;--lit-edge:#15161c;--lit-num:#15161c;--same:#5fe3c8;--same-edge:#15161c;--same-num:#062e27;--sel:#5b21b6;--sel-edge:#15161c;--sel-num:#fff;--bad:#d3172e;--bad-edge:#15161c;--bad-num:#fff;--off:#6a6e7a;--off-num:#fff;--flash:#fff;--glow:#d9f03a;--wall-1:#50545f;--wall-2:#575b67;--wall-3:#666a77}
+
+/* Finishing touches that variables can't express. The s- class is on the game and on each card in the Styles window. */
+.s-paper .tray{rotate:-.35deg}
+.s-paper .tray.alt{rotate:.45deg}
+.s-paper .c:nth-child(3n+1) .brick{rotate:-1.6deg}
+.s-paper .c:nth-child(4n+2) .brick{rotate:1.4deg}
+.s-paper :is(.tray,.brick){background-size:auto}
+.s-arcade .brick{box-shadow:inset .07em .07em 0 #ffffff59,inset -.07em -.07em 0 #00000040,0 .13em 0 var(--edge)}
+.s-arcade .c::before{box-shadow:inset .07em .07em 0 #0f2f0f66}
+.s-arcade .hop{animation-timing-function:steps(4)}
+.s-ice .tray{box-shadow:inset 0 0 0 .25cqmin #ffffffa6,0 1.1cqmin 0 var(--side),0 2.2cqmin 2cqmin #0f3a5540}
+.s-ice .brick{box-shadow:inset 0 0 0 .035em #ffffffcc,0 .13em 0 var(--edge),0 .2em .14em #0f3a5559}
+.s-candy .tray{box-shadow:inset 0 .5cqmin .6cqmin #ffffff8c,0 1.1cqmin 0 var(--side),0 2.2cqmin 2cqmin #7a0f4640}
+.s-candy .brick{box-shadow:inset 0 -.09em .14em #5c144026,0 .11em 0 var(--edge),0 .18em .14em #5c144059}
+.s-neon .tray{box-shadow:inset 0 0 0 .35cqmin var(--side),0 0 2cqmin -.3cqmin var(--side)}
+.s-neon .brick{inset:6%;box-shadow:inset 0 0 0 .045em var(--edge),0 0 .28em -.04em var(--edge);text-shadow:0 0 .3em var(--edge)}
+.s-neon :is(.sel,.bad) .brick{text-shadow:none}
+.s-neon .c::before{box-shadow:inset 0 0 0 1px #ffffff1f}
+.s-neon :is(header button,#tools button){box-shadow:inset 0 0 0 1.5px var(--rim),0 0 12px -3px var(--rim)}
+.s-neon #pad .brick{inset:0 0 5px;--pad-shadow:inset 0 0 0 2px var(--edge),0 0 14px -3px var(--edge)}
+.s-neon #pad button{box-shadow:none;background:none}
+/* Graffiti pieces are stickers: a thick marker outline and a hard shadow. */
+.s-graffiti .tray{box-shadow:0 0 0 .5cqmin var(--side),0 1.2cqmin 0 .5cqmin var(--side)}
+.s-graffiti .brick{inset:5% 5% 10%;box-shadow:0 0 0 .05em var(--edge),.03em .11em 0 .05em var(--edge)}
+.s-graffiti :is(header button,#tools button){box-shadow:0 0 0 2.5px var(--rim),2px 5px 0 2.5px var(--rim)}
+.s-graffiti #pad .brick{inset:2px 2px 7px;--pad-shadow:0 0 0 2.5px var(--edge),2px 6px 0 2.5px var(--edge)}
+.s-graffiti .c .brick,.step[data-style=graffiti] .face{padding-top:.14em}
+.s-graffiti #pad .brick{font-size:1.1em;gap:2px}
+.s-graffiti #pad button{box-shadow:none;background:none}
+.s-graffiti #pad button:disabled .brick{inset:2px 2px 7px;box-shadow:none}
+[data-style=neon] dialog{box-shadow:0 0 0 2px var(--key-edge),0 0 40px -6px var(--key-edge)}
+
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:#0b3f61;color:var(--ink);font:400 16px/1.35 "Rubik Variable","Trebuchet MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{background:var(--page);transition:background-color .6s;color:var(--page-ink);font-synthesis:none;font:400 16px/1.35 "Rubik Variable","Trebuchet MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 
 /* --s is the side of the square board, --m the margin around everything, --g the space between parts.
    Upright phones: controls above and below the board. Everything else: board left, controls right. */
 #app{--m:14px;--g:12px;--s:min(100vw - 2*var(--m),100vh - 252px);height:100%;display:grid;gap:var(--g);grid-template:"head" auto "stats" auto "board" auto "side" auto/var(--s);place-content:space-evenly center;padding-bottom:env(safe-area-inset-bottom,0px)}
-header{grid-area:head;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#fff}
+header{grid-area:head;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* The painting behind the board. It fades in when the style changes. */
+#wall{--w:max(100vw,177.78vh);position:fixed;inset:0;z-index:-1;animation:wall .8s ease-out}
+.wall{overflow:hidden;pointer-events:none}
+.wall svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@keyframes wall{from{opacity:0}}
+/* Its layers move slowly. --w is the painting's width on screen, which is cropped to fit, and --x and --y are the
+   point a layer moves around, measured from the middle of the painting. */
+#wall svg{transform-origin:calc(50% + var(--x,0)*var(--w)/1600) calc(50% + var(--y,0)*var(--w)/1600);animation:0s ease-in-out infinite}
+#wall .glow{animation-name:glow}
+#wall .sway{animation-name:sway}
+#wall .turn{animation-name:turn-round;animation-timing-function:linear}
+#wall .bob{animation-name:bob}
+#wall .float{animation-name:float}
+#wall .drift{animation-name:drift-by;animation-timing-function:linear}
+#wall .fall{animation-name:fall;animation-timing-function:linear}
+#wall .march{animation-name:march;animation-timing-function:steps(1)}
+#wall .blink{animation-name:blink}
+[data-style=arcade] #wall .drift{animation-timing-function:steps(80)}
+[data-style=arcade] #wall .blink{animation-timing-function:steps(1)}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes sway{0%,100%{transform:skewX(-.9deg)}50%{transform:skewX(.9deg)}}
+@keyframes turn-round{to{transform:rotate(1turn)}}
+@keyframes bob{0%,100%{transform:none}50%{transform:scale(1.07)}}
+@keyframes float{0%,100%{transform:translate(0,.8vh)}30%{transform:translate(.9vw,-.6vh)}65%{transform:translate(-.5vw,-1.4vh)}}
+@keyframes drift-by{to{transform:translateX(calc(-1*var(--w)))}}
+@keyframes fall{to{transform:translateY(calc(.5625*var(--w)))}}
+@keyframes march{0%,100%{transform:none}25%{transform:translate(calc(.00875*var(--w)),0)}50%{transform:translate(calc(.0175*var(--w)),calc(-.00875*var(--w)))}75%{transform:translate(calc(.00875*var(--w)),0)}}
+@keyframes blink{0%,58%,100%{opacity:1}66%,92%{opacity:.1}}
+h1,h2,h3,#time,.brick,.face,.main{font-family:var(--font);font-variant-numeric:lining-nums}
 h1{font-size:28px;line-height:1.05;font-weight:500;margin:0 auto 0 0}
-header button{height:44px;border-radius:12px;background:#f3f7fa;color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 2px 0 #fff,0 4px 0 #a9bccb,0 7px 6px #04182866}
+header button{--rim:var(--key-edge);height:44px;border-radius:var(--btn-round);background:var(--key);color:var(--key-ink);display:grid;place-items:center;box-shadow:inset 0 2px 0 #ffffff80,0 4px 0 var(--rim),0 7px 6px #04182840}
+#extra{display:flex;gap:8px}
 header button:active,#tools button:active{transform:translateY(3px)}
 .ic{width:44px}
-#sound[aria-pressed=false]{color:#6d8597}
+#sound[aria-pressed=false] svg{opacity:.55}
 #new{padding:0 14px;font-weight:500;white-space:nowrap}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#stats{grid-area:stats;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;color:#fff;font-variant-numeric:tabular-nums}
+#stats{grid-area:stats;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;font-variant-numeric:tabular-nums}
 #stats b{font-weight:400}
-#tip{flex-basis:100%;margin:0;font-size:15px;color:#cfe6f5}
+#tip{flex-basis:100%;margin:0;font-size:15px;color:var(--page-soft)}
 #tip.done{visibility:hidden}
 /* The board sits above the panel so bricks can fly across the gap. */
 #frame{grid-area:board;position:relative;z-index:2;container-type:size;width:var(--s);height:var(--s);align-self:center;border-radius:18px;padding:0 calc(var(--s)*.0045) calc(var(--s)*.009)}
-#board{width:100%;height:100%;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:2cqmin}
+#board{width:100%;height:100%;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:max(5px,1.6cqmin) max(3px,.6cqmin)}
+.s-graffiti #board{gap:max(7px,2.1cqmin) max(4px,1.2cqmin)}
 
 /* Nine raised trays in two shades, one for each 3x3 box. Each drifts a pixel or two, out of step with the others. */
-.tray{position:relative;z-index:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));padding:1.3cqmin;border-radius:2.2cqmin;background:linear-gradient(#5cacd9,#4392c2);box-shadow:inset 0 .3cqmin 0 #ffffff66,0 1.1cqmin 0 #1d5a80,0 2.2cqmin 2cqmin #03182899;animation:drift 7s ease-in-out infinite}
-.tray.alt{background:linear-gradient(#2f749f,#235f86);box-shadow:inset 0 .3cqmin 0 #ffffff33,0 1.1cqmin 0 #0d3650,0 2.2cqmin 2cqmin #03182899}
+.tray{position:relative;z-index:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));padding:.9cqmin;border-radius:var(--tray-round);--side:var(--tray-edge);background:var(--grain),var(--tray);box-shadow:inset 0 .3cqmin 0 #ffffff66,0 1.1cqmin 0 var(--side),0 2.2cqmin 2cqmin #03182880;animation:drift 7s ease-in-out infinite}
+.tray.alt{--side:var(--tray-alt-edge);--pit:var(--pit-alt);--near:var(--near-alt);background:var(--grain),var(--tray-alt)}
 .tray.up{z-index:5}
 .tray:nth-child(3n+1){animation-duration:8.2s;animation-delay:-3.1s}
 .tray:nth-child(4n+2){animation-duration:9s;animation-delay:-5.4s}
@@ -36,76 +111,190 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 @keyframes drift{0%,100%{translate:0 1.5px}30%{translate:1px -.5px}55%{translate:0 -1.5px}80%{translate:-1px .5px}}
 
 /* A box is a hollow in its tray. A number is a brick: --top is its face, --edge its side. */
-.c{--pit:#24648c;--near:#8fcdf0;position:relative;z-index:1;background:none;font-size:5.6cqmin;line-height:1;font-weight:400}
-.alt .c{--pit:#123f5c;--near:#4a9bcb}
-.c::before{content:"";position:absolute;inset:2.5%;border-radius:14%;background:var(--pit);box-shadow:inset 0 .12em .16em #04182880,0 1px 0 #ffffff2e}
+.c{position:relative;z-index:1;background:none;font-size:5.6cqmin;line-height:1;font-weight:400}
+.c::before{content:"";position:absolute;inset:2.5%;border-radius:min(var(--round),30%);background:var(--pit);box-shadow:inset 0 .12em .16em #04182880,0 1px 0 #ffffff2e}
 .c.peer::before{background:var(--near)}
-.c.sel::before{background:#0a2f49;box-shadow:inset 0 .12em .16em #04182880,0 0 0 .07em var(--sun)}
-.c.target::before{background:var(--sun)}
-.brick{--top:#f3f7fa;--edge:#a9bccb;--num:var(--ink);position:absolute;inset:3% 3% 12%;display:grid;place-items:center;border-radius:16%;color:var(--num);background:linear-gradient(#ffffff80,#ffffff00 55%) var(--top);
- box-shadow:inset 0 .04em 0 #ffffffd9,0 .13em 0 var(--edge),0 .2em .14em #04182880}
-.c .brick{--top:#c5e2fa;--edge:#6f9fc6;--num:#0a4c90}
-.c.given .brick{--top:#f3f7fa;--edge:#a9bccb;--num:var(--ink)}
-.c.peer .brick{--top:#b0d7f7}
-.c.given.peer .brick{--top:#dfebf5}
-.c.lit .brick,.c.given.lit .brick{--top:#ffe07a;--edge:#cf9d1c}
-.c.same .brick{--top:#74b6ef;--edge:#2f72ab;--num:#06294a}
-.c.sel .brick{--top:#1f7ad1;--edge:#0b437b;--num:#fff}
-.c.bad .brick{--top:#e2354a;--edge:#8d0f20;--num:#fff}
+.c.c.sel::before{background:var(--pit-sel);box-shadow:inset 0 .12em .16em #04182880,0 0 0 .07em var(--accent)}
+.c.target::before{background:var(--accent)}
+.brick{--top:var(--given);--edge:var(--given-edge);--num:var(--given-num);position:absolute;inset:3% 3% 12%;display:grid;place-items:center;border-radius:var(--round);color:var(--num);font-size:calc(1em*var(--num-size));text-shadow:var(--carve);background:var(--gloss),var(--grain),var(--top);
+ box-shadow:inset 0 .04em 0 #ffffff99,0 .13em 0 var(--edge),0 .2em .14em #04182880}
+.c .brick{--top:var(--mine);--edge:var(--mine-edge);--num:var(--mine-num)}
+.c.given .brick{--top:var(--given);--edge:var(--given-edge);--num:var(--given-num)}
+.c.peer .brick{--top:var(--mine-peer)}
+.c.given.peer .brick{--top:var(--given-peer)}
+.c.lit .brick,.c.given.lit .brick{--top:var(--lit);--edge:var(--lit-edge);--num:var(--lit-num)}
+.c.same .brick{--top:var(--same);--edge:var(--same-edge);--num:var(--same-num)}
+.c.sel .brick{--top:var(--sel);--edge:var(--sel-edge);--num:var(--sel-num)}
+.c.bad .brick{--top:var(--bad);--edge:var(--bad-edge);--num:var(--bad-num)}
+:is(.sel,.bad) .brick{text-shadow:none}
 /* After ten quiet seconds, one empty box glows to invite a move. */
 .c.nudge::before{animation:nudge 2.8s ease-in-out infinite}
-@keyframes nudge{0%,100%{box-shadow:inset 0 .12em .16em #04182880,0 0 0 0 #ffd23f00}50%{background:#e9c65a;box-shadow:inset 0 .08em .16em #7a5c0c66,0 0 .5em .1em #ffd23fb3}}
+@keyframes nudge{0%,100%{box-shadow:inset 0 .12em .16em #04182880,0 0 0 0 transparent}50%{background:var(--accent);box-shadow:inset 0 .08em .16em #7a5c0c66,0 0 .5em .1em var(--accent)}}
 .c:focus-visible{outline:0}
 .c:focus-visible::before{box-shadow:0 0 0 .09em #fff}
 .c.flying{z-index:5}
 @media(hover:hover){.c:hover:not(.sel,.target)::before{background:var(--near)}}
-.n{position:absolute;inset:4%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;font-size:2.75cqmin;color:#d6e8f5}
-.sel .n{color:#fff}
-.n .hi{background:var(--sun);color:var(--ink);border-radius:3px;padding:0 .2em}
-/* A finished row, column or box: light runs along the bricks and leaves them yellow. */
+.n{position:absolute;inset:4%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;font-size:2.75cqmin;color:var(--note)}
+.c.peer:not(.sel) .n{color:var(--given-num)}
+.s-neon .c.peer:not(.sel) .n{color:var(--note)}
+.s-arcade .c.peer:not(.sel) .n{color:#143c14}
+.n .hi{background:var(--accent);color:var(--accent-ink);border-radius:3px;padding:0 .2em}
+/* A number landing in its box. The brick settles in a way that suits its material, and the twelve bits of .fx
+   (and its two pseudo-elements) scatter from under it: --x and --y are a bit's direction, --a its angle, --r a number from 0 to 1. */
+.c.landed{z-index:4}
+.c.c.sel:has(.brick)::before{box-shadow:inset 0 .12em .16em #04182880}
+.fx{position:absolute;inset:3% 3% 12%;pointer-events:none}
+.fx::before,.fx::after,.fx i{position:absolute;opacity:0}
+.fx i{left:50%;top:50%;width:var(--w);height:var(--h,var(--w));margin:calc(var(--h,var(--w))/-2) calc(var(--w)/-2);--far:calc(1.3em + var(--r)*.7em)}
+@keyframes throw{from{transform:translate(calc(var(--x)*.6em),calc(var(--y)*.6em)) rotate(var(--a))}to{transform:translate(calc(var(--x)*var(--far)),calc(var(--y)*var(--far))) rotate(calc(var(--a) + var(--spin,0deg))) scale(var(--end,1))}}
+@keyframes arc{0%{translate:0 0;animation-timing-function:ease-out}35%{translate:0 calc(-1*var(--up,.5em));animation-timing-function:ease-in}to{translate:0 var(--drop,.7em)}}
+@keyframes vanish{0%,55%{opacity:var(--o,1)}to{opacity:0}}
+@keyframes spread{from{opacity:var(--o,1);transform:scale(var(--from,.8))}to{opacity:0;transform:scale(var(--to,1.8))}}
+
+/* Bricks: a heavy drop into wet mortar, with dust and chips. */
+.s-bricks .landed .brick{transform-origin:50% 100%;animation:thump .5s ease-out}
+@keyframes thump{16%{transform:translateY(7%) scale(1.05,.9)}42%{transform:translateY(-4%) scale(.99,1.02)}66%{transform:translateY(1.5%) scale(1.01,.98)}}
+.s-bricks .fx i{--w:.36em;--h:.22em;--spin:200deg;--up:.7em;--drop:.9em;border-radius:.04em;background:#1f7ad1;box-shadow:inset 0 .03em 0 #ffffff80,0 .05em 0 #0b437b;animation:throw .75s linear,arc .75s,vanish .75s}
+.s-bricks .fx i:nth-child(3n){--w:.24em;--h:.2em;background:#ffd23f;box-shadow:0 .04em 0 #b98a10}
+.s-bricks .fx i:nth-child(4n+1){--w:1.3em;--h:1.3em;--o:.95;--end:1.6;--far:1.25em;--up:.1em;--drop:-.1em;border-radius:50%;background:radial-gradient(#f4f8fbe6,#f4f8fb00 68%);box-shadow:none}
+
+/* Wood: it rocks from corner to corner until it lies flat, and shavings curl away over spreading tree rings. */
+.s-wood .landed .brick{transform-origin:50% 100%;animation:rock .62s ease-in-out}
+@keyframes rock{14%{transform:rotate(-8deg) translateY(-3%)}34%{transform:rotate(6deg) translateY(-2%)}54%{transform:rotate(-3.5deg)}72%{transform:rotate(1.8deg)}88%{transform:rotate(-.6deg)}}
+.s-wood .fx::before{content:"";inset:-10%;border-radius:47% 53% 50% 50%;border:.07em solid #ffdf9e;box-shadow:inset 0 0 0 .1em #ffdf9e00,inset 0 0 0 .15em #ffdf9e,inset 0 0 0 .27em #ffdf9e00;--to:1.7;animation:spread .8s ease-out}
+.s-wood .fx i{--w:.58em;--h:.44em;--spin:260deg;--up:.7em;--drop:.9em;border:solid #ffe3ae;border-width:.14em .09em 0 0;border-radius:50%;animation:throw .95s ease-out,arc .95s,vanish .95s}
+.s-wood .fx i:nth-child(3n){--w:.2em;--h:.14em;border:0;border-radius:.03em;background:#b4682f}
+.s-wood .fx i:nth-child(4n){border-color:#c47f3c}
+
+/* Candy: a jelly bounce, and sprinkles hop out with it. */
+.s-candy .landed .brick{transform-origin:50% 100%;animation:jelly .85s ease-in-out}
+@keyframes jelly{0%{animation-timing-function:ease-out}11%{transform:scale(1.24,.7)}30%{transform:translateY(-24%) scale(.88,1.16)}46%{transform:scale(1.14,.84)}61%{transform:translateY(-9%) scale(.95,1.07)}75%{transform:scale(1.06,.94)}88%{transform:translateY(-1.5%) scale(.985,1.02)}}
+.s-candy .fx::before{content:"";inset:0;border-radius:42%;border:.09em solid #fff;--o:.9;--from:.95;--to:1.75;animation:spread .55s ease-out}
+.s-candy .fx i{--w:.4em;--h:.17em;--spin:300deg;--up:.95em;--drop:.8em;border-radius:1em;background:#ffd84d;box-shadow:0 0 0 .025em #ffffffb3;animation:throw .9s linear,arc .9s,vanish .9s}
+.s-candy .fx i:nth-child(4n+1){background:#37c8a5}
+.s-candy .fx i:nth-child(4n+2){background:#8a55e6}
+.s-candy .fx i:nth-child(4n+3){background:#ff4f96}
+
+/* Paper: the loose edge flaps down, two sheets fan out behind it, and scraps flutter off. */
+.s-paper .landed .brick{transform-origin:50% 0;animation:flap .75s ease-in-out}
+@keyframes flap{0%{transform:perspective(4em) rotateX(0)}18%{transform:perspective(4em) rotateX(42deg)}40%{transform:perspective(4em) rotateX(-5deg)}58%{transform:perspective(4em) rotateX(17deg)}78%{transform:perspective(4em) rotateX(-2deg)}to{transform:perspective(4em) rotateX(0)}}
+.s-paper .fx::before,.s-paper .fx::after{content:"";inset:0;border-radius:5%;background:#ffcf4a;box-shadow:0 .05em .12em #3a2f1a59;transform-origin:50% 90%;--fan:-24deg;animation:fan .75s ease-in-out}
+.s-paper .fx::after{background:#8fbfe6;--fan:21deg;z-index:-1}
+@keyframes fan{0%{opacity:1;transform:none}35%,50%{opacity:1;transform:translateY(-14%) rotate(var(--fan)) scale(1.04)}99%{opacity:1;transform:none}to{opacity:0}}
+.s-paper .fx i{--w:.34em;--h:.26em;--spin:220deg;--up:.4em;--drop:1em;background:#fffdf6;clip-path:polygon(0 12%,78% 0,100% 80%,18% 100%);animation:throw 1.05s ease-out,arc 1.05s,vanish 1.05s}
+.s-paper .fx i:nth-child(3n){background:#e0694a}
+.s-paper .fx i:nth-child(3n+1){background:#4d8f80}
+
+/* Arcade: two hops and a blink in whole frames, and square pixels burst out on a grid. */
+.s-arcade .landed .brick{animation:hop8 .56s steps(1)}
+@keyframes hop8{0%{transform:translateY(9%)}14%{transform:translateY(-18%);filter:invert(1)}43%{transform:translateY(7%);filter:none}57%{transform:translateY(-8%);filter:invert(1)}78%{transform:translateY(4%);filter:none}92%{transform:none}}
+.s-arcade .fx::before{content:"";inset:0;border:.13em solid #1d4a1c;--from:1;--to:1.9;animation:spread .5s steps(4)}
+.s-arcade .fx i{--w:.26em;--a:0deg!important;--far:calc(1.5em + var(--r)*.5em);background:#1d4a1c;animation:throw .64s steps(6),vanish .64s steps(6)}
+.s-arcade .fx i:nth-child(3n){background:#f7bd1a}
+.s-arcade .fx i:nth-child(3n+1){background:#d3278a}
+
+/* Ice: it skates past its box and back, frost grows from under it, and a glint crosses the face. */
+.s-ice .landed .brick{animation:skate .8s cubic-bezier(.35,0,.3,1)}
+@keyframes skate{24%{transform:translateX(17%) rotate(3.5deg)}52%{transform:translateX(-8%) rotate(-1.6deg)}76%{transform:translateX(3%) rotate(.5deg)}}
+.s-ice .landed .brick::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,#fff0 42%,#ffffffe6 50%,#fff0 58%) 120% 0/300% 100% no-repeat;animation:glint .8s ease-in-out both}
+@keyframes glint{0%,20%{background-position:120% 0}to{background-position:-20% 0}}
+.s-ice .fx i{--w:.22em;--h:.34em;--spin:90deg;background:#2f86b8;clip-path:polygon(50% 0,100% 60%,40% 100%,0 40%);animation:throw .8s cubic-bezier(.1,.7,.3,1),vanish .8s}
+.s-ice .fx i:nth-child(-n+6){--w:.95em;--h:2.15em;margin-top:-2.15em;transform-origin:50% 100%;background:linear-gradient(#5fb4de,#1d6f9f 60%);clip-path:polygon(44% 100%,44% 62%,10% 42%,14% 36%,44% 52%,44% 34%,22% 20%,26% 14%,44% 25%,50% 0%,56% 25%,74% 14%,78% 20%,56% 34%,56% 52%,86% 36%,90% 42%,56% 62%,56% 100%);animation:frost 1.05s ease-out}
+@keyframes frost{0%{opacity:1;transform:rotate(var(--six)) scale(.45)}45%,65%{opacity:1;transform:rotate(var(--six)) scale(1)}to{opacity:0;transform:rotate(var(--six)) scale(1.04)}}
+.s-ice .fx i:nth-child(1){--six:0deg}
+.s-ice .fx i:nth-child(2){--six:60deg}
+.s-ice .fx i:nth-child(3){--six:120deg}
+.s-ice .fx i:nth-child(4){--six:180deg}
+.s-ice .fx i:nth-child(5){--six:240deg}
+.s-ice .fx i:nth-child(6){--six:300deg}
+
+/* Stone: a dead weight. It drives in, shudders, cracks the ground and raises dust. */
+.s-stone .landed .brick{animation:slam .55s linear}
+@keyframes slam{10%{transform:translateY(9%) scale(.95)}20%{transform:translate(-3%,7%) rotate(-1.4deg) scale(.96)}30%{transform:translate(3%,7%) rotate(1.2deg) scale(.97)}42%{transform:translate(-2%,5%) rotate(-.7deg) scale(.98)}56%{transform:translate(1.2%,3%) rotate(.4deg) scale(.99)}}
+.s-stone .fx::before{content:"";inset:-62%;background:#2a180a;clip-path:polygon(75% 49%,83% 46%,91% 53%,97% 52%,91% 55%,83% 49%,75% 54%,65% 70%,72% 75%,70% 86%,74% 91%,68% 87%,69% 77%,60% 73%,46% 75%,47% 83%,37% 89%,36% 97%,36% 88%,43% 82%,41% 73%,29% 64%,20% 63%,16% 72%,8% 73%,15% 71%,19% 60%,27% 60%,27% 41%,18% 41%,14% 31%,10% 30%,15% 29%,19% 38%,29% 37%,44% 26%,40% 19%,46% 9%,44% 7%,48% 9%,43% 18%,49% 25%,67% 31%,70% 24%,81% 23%,85% 18%,83% 25%,73% 26%,70% 35%);animation:crack 1.05s ease-out}
+@keyframes crack{0%{opacity:1;transform:scale(.55)}14%,55%{opacity:1;transform:none}to{opacity:0;transform:none}}
+.s-stone .fx i{--w:1.1em;--o:.8;--end:1.7;--far:1.35em;border-radius:50%;background:radial-gradient(#f0e2c6d9,#f0e2c600 68%);animation:throw .95s cubic-bezier(.1,.7,.4,1),vanish .95s}
+.s-stone .fx i:nth-child(3n){--w:.24em;--h:.2em;--o:1;--end:1;--spin:240deg;--far:calc(1.3em + var(--r)*.7em);--up:.6em;border-radius:0;background:#e8dcc3;clip-path:polygon(20% 0,90% 10%,100% 70%,50% 100%,0 60%);animation:throw .8s linear,arc .8s,vanish .8s}
+
+/* Neon: the tube flickers on, two rings of light leave it, and sparks fly. */
+.s-neon .landed .brick{animation:flicker .6s linear}
+@keyframes flicker{0%,8%{opacity:1}14%{opacity:.2}30%{opacity:.9}40%{opacity:.35}58%,to{opacity:1}}
+.s-neon .fx::before,.s-neon .fx::after{content:"";inset:2%;border-radius:24%;border:.07em solid #35e6ff;box-shadow:0 0 .4em #35e6ff,inset 0 0 .3em #35e6ff;--from:.95;--to:2.2;animation:spread .75s cubic-bezier(.1,.6,.4,1)}
+.s-neon .fx::after{border-color:#ff4fb0;box-shadow:0 0 .4em #ff4fb0,inset 0 0 .3em #ff4fb0;--to:1.65;animation-delay:.14s}
+.s-neon .fx i{--w:.55em;--h:.085em;--end:.3;--far:calc(1.5em + var(--r)*.8em);border-radius:1em;background:#fff;box-shadow:0 0 .22em .05em #35e6ff;animation:throw .6s cubic-bezier(.1,.6,.4,1),vanish .6s}
+.s-neon .fx i:nth-child(3n){box-shadow:0 0 .22em .05em #ffe24a}
+.s-neon .fx i:nth-child(3n+1){box-shadow:0 0 .22em .05em #ff4fb0}
+
+/* Graffiti: slapped on like a sticker over a burst of paint, which drips before it fades. */
+.s-graffiti .landed .brick{animation:slap .5s ease-out}
+@keyframes slap{14%{transform:scale(.88) rotate(3deg)}42%{transform:scale(1.13) rotate(-8deg)}68%{transform:scale(.98) rotate(2deg)}}
+.s-graffiti .fx{--paint:#d9f03a}
+.s-graffiti .c:nth-child(3n+1) .fx{--paint:#ff5fb4}
+.s-graffiti .c:nth-child(3n+2) .fx{--paint:#5fe3c8}
+.s-graffiti .fx::before{content:"";inset:-52%;background:var(--paint);clip-path:polygon(85% 45%,86% 49%,90% 49%,92% 52%,90% 55%,85% 55%,85% 63%,82% 66%,86% 69%,86% 72%,83% 74%,79% 72%,74% 78%,74% 84%,76% 88%,74% 91%,71% 92%,67% 87%,54% 84%,51% 87%,50% 91%,47% 92%,44% 91%,44% 86%,34% 82%,28% 86%,24% 90%,20% 89%,19% 86%,22% 81%,21% 68%,11% 68%,6% 70%,3% 67%,4% 63%,9% 61%,17% 44%,13% 39%,9% 37%,9% 34%,11% 31%,16% 33%,23% 30%,19% 21%,16% 17%,17% 13%,21% 12%,25% 16%,37% 17%,39% 10%,39% 5%,42% 2%,45% 3%,46% 9%,58% 18%,64% 12%,67% 7%,71% 7%,73% 10%,71% 15%,75% 24%,79% 26%,83% 24%,86% 25%,87% 29%,83% 32%);animation:splat 1.1s ease-out}
+@keyframes splat{0%{opacity:1;transform:scale(.45) rotate(-14deg)}16%,62%{opacity:1;transform:none}to{opacity:0;transform:none}}
+.s-graffiti .fx i{--w:calc(.12em + var(--r)*.16em);--far:calc(1.5em + var(--r)*.6em);border-radius:50%;background:var(--paint);animation:throw 1.1s cubic-bezier(0,.9,.1,1),vanish 1.1s}
+.s-graffiti .fx i:nth-child(-n+3){--w:.15em;--h:1em;left:26%;top:100%;margin:0;border-radius:1em;transform-origin:50% 0;animation:drip 1.1s ease-in-out}
+.s-graffiti .fx i:nth-child(2){left:54%;--h:1.35em}
+.s-graffiti .fx i:nth-child(3){left:78%;--h:.75em}
+@keyframes drip{0%,12%{opacity:1;transform:scaleY(.1)}70%{opacity:1;transform:none}to{opacity:0;transform:none}}
+
+/* A finished row, column or box: light runs along the bricks and leaves them in the finished colour. */
 .hop{z-index:1;animation:light .9s ease-out both;animation-delay:var(--d)}
-@keyframes light{0%{background-color:#f3f7fa}30%{background-color:#fff6d0;transform:translateY(-5%);box-shadow:inset 0 .04em 0 #fff,0 .13em 0 var(--edge),0 0 .55em .12em #ffe98fd9}}
+@keyframes light{0%{background-color:var(--given)}30%{background-color:var(--flash);color:#33210f;transform:translateY(-5%);box-shadow:inset 0 .04em 0 #fff,0 .13em 0 var(--edge),0 0 .55em .12em var(--glow)}}
+/* Paper turns over instead. */
+.s-paper .hop{animation-name:turn}
+@keyframes turn{0%{background-color:var(--given);transform:perspective(6em) rotateY(-180deg)}50%{background-color:var(--flash)}}
 
 #red{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(closest-side at 50% 50%,#d3172e1f 40%,#d3172ec4 130%)}
 
 #side.dragging{position:relative;z-index:3}
 #side{grid-area:side;display:grid;gap:var(--g)}
 #tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#tools button{height:46px;border-radius:12px;background:#1b567a;box-shadow:inset 0 2px 0 #ffffff33,0 4px 0 #0a2f49,0 7px 6px #04182866;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+#tools button{--rim:var(--tool-edge);height:46px;border-radius:var(--btn-round);background:var(--tool);box-shadow:inset 0 2px 0 #ffffff33,0 4px 0 var(--rim),0 7px 6px #04182840;color:var(--tool-ink);font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
 #tools svg{width:19px;height:19px;flex:none}
-#notes[aria-pressed=true]{background:var(--sun);color:var(--ink);transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff80,0 1px 0 #a87e10}
+#tools #notes[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff80,0 1px 0 var(--accent-edge)}
 #pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
-#pad button{position:relative;height:60px;border-radius:12px;background:#0a2f49;box-shadow:inset 0 2px 4px #04182880;font-size:28px;line-height:1;touch-action:none;cursor:grab}
-#pad .brick{--num:var(--blue);inset:0 0 5px;border-radius:12px;place-content:center;justify-items:center;gap:4px;transition:transform .16s ease-out,box-shadow .16s ease-out;box-shadow:inset 0 2px 0 #fff,0 5px 0 var(--edge),0 8px 6px #04182873}
-#pad small{font-size:13px;color:#47617a}
-#pad button:active .brick{transform:translateY(3px);box-shadow:inset 0 2px 0 #fff,0 2px 0 var(--edge),0 3px 3px #04182873}
-#pad .held .brick,#pad .drag .brick{--top:#ffe07a;--edge:#cf9d1c;box-shadow:inset 0 2px 0 #fff,0 5px 0 var(--edge),0 16px 14px #04182880}
+#pad button{position:relative;height:60px;border-radius:var(--btn-round);background:var(--pit-sel);box-shadow:inset 0 2px 4px #04182880;font-size:28px;line-height:1;touch-action:none;cursor:grab}
+#pad .brick{inset:0 0 5px;border-radius:var(--btn-round);place-content:center;justify-items:center;gap:4px;transition:transform .16s ease-out,box-shadow .16s ease-out;box-shadow:var(--pad-shadow,inset 0 2px 0 #fff,0 5px 0 var(--edge),0 8px 6px #04182873)}
+#pad small{font-family:"Rubik Variable",system-ui,sans-serif;font-size:13px;opacity:.8;text-shadow:none}
+#pad button:active .brick{transform:translateY(3px);box-shadow:var(--pad-shadow,inset 0 2px 0 #fff,0 2px 0 var(--edge),0 3px 3px #04182873)}
+#pad .held .brick,#pad .drag .brick{--top:var(--lit);--edge:var(--lit-edge);--num:var(--lit-num);box-shadow:var(--pad-shadow,inset 0 2px 0 #fff,0 5px 0 var(--edge),0 16px 14px #04182880)}
 #pad .held .brick{transform:translateY(-8px)}
 #pad .drag{z-index:4;cursor:grabbing}
 #pad .drag .brick{pointer-events:none;transition:none}
 #pad .drag small{visibility:hidden}
 #pad button:disabled{cursor:default}
-#pad button:disabled .brick{--top:#2a5f80;--edge:#0a2f49;--num:#a9c9dd;background:var(--top);box-shadow:none;inset:0}
-#pad button:disabled small{color:#a9c9dd}
-@media(hover:hover){#pad button:enabled:not(:active,.held,.drag):hover .brick{transform:translateY(-2px);box-shadow:inset 0 2px 0 #fff,0 5px 0 var(--edge),0 10px 8px #04182873}}
+#pad button:disabled .brick{--num:var(--off-num);background:var(--off);box-shadow:none;text-shadow:none;inset:0}
+@media(hover:hover){#pad button:enabled:not(:active,.held,.drag):hover .brick{transform:translateY(-2px);box-shadow:var(--pad-shadow,inset 0 2px 0 #fff,0 5px 0 var(--edge),0 10px 8px #04182873)}}
 
-@media(max-width:400px){header{gap:6px}h1{font-size:24px}.ic{width:40px}#new{padding:0 10px;font-size:15px}}
+@media(max-width:519px){#time{font-family:inherit}header:has(#extra) h1{position:absolute;clip-path:inset(50%)}header:has(#extra) #sound{margin-left:auto}#extra{order:-1}}
+@media(max-width:345px){header button.ic{width:36px}}
+@media(max-width:400px){header{gap:5px}h1{font-size:24px}.ic{width:40px}#new{padding:0 10px;font-size:15px}}
 @media(min-aspect-ratio:1/1),(min-width:520px){
- #app{--m:clamp(14px,5vmin,64px);--w:clamp(192px,25vw,340px);--gap:clamp(18px,5vw,88px);--g:clamp(10px,2.4vh,24px);
+ #app{--m:clamp(14px,5vmin,64px);--i:clamp(44px,min(5vh,3.4vw),76px);--w:clamp(192px,25vw,max(340px,36vh));--gap:clamp(18px,5vw,88px);--g:clamp(10px,2.4vh,24px);
   --s:min(100vh - 2*var(--m),100vw - var(--w) - var(--gap) - 2*var(--m));
   grid-template:"board head" auto "board stats" 1fr "board side" auto/var(--s) var(--w);gap:var(--g) var(--gap);justify-content:center;
   position:absolute;inset:0;height:max-content;margin:auto 0}
- h1{flex:1 0 auto;font-size:clamp(28px,3vw,42px);margin-bottom:clamp(2px,1vh,10px)}
- #new{flex:1 1 calc(100% - 108px);padding:0 4px;font-size:clamp(14px,1.9vw,16px)}
- #stats{align-content:center}
- #time{width:100%;font-size:clamp(32px,min(8vh,5vw),64px);line-height:1}
+ h1{flex:1 0 auto;font-size:clamp(28px,min(3vw,5vh),76px);margin-bottom:clamp(2px,1vh,10px)}
+ header button{height:var(--i)}
+ .ic{width:var(--i)}
+ .ic svg{width:50%;height:50%}
+ #new{min-width:72px;flex:1 1 calc(100% - 3*var(--i) - 28px);padding:0 4px;font-size:clamp(14px,min(1.8vw,1.8vh),26px)}
+ h1{order:-2}
+ #extra{order:-1}
+ #stats{align-content:center;font-size:clamp(15px,1.7vh,25px)}
+ #tip{font-size:1em}
+ #time{width:100%;font-size:clamp(32px,min(8vh,5vw),124px);line-height:1}
  #tools{gap:clamp(8px,1vw,12px)}
- #tools button{flex-direction:column;height:60px;gap:4px;font-size:14px}
+ #tools button{flex-direction:column;height:clamp(60px,6.6vh,100px);gap:4px;font-size:clamp(14px,1.5vh,22px)}
+ #tools svg{width:1.4em;height:1.4em}
  #pad{grid-template-columns:repeat(3,1fr);gap:clamp(8px,1vw,12px)}
- #pad button{height:clamp(52px,min(10.5vh,7.4vw),104px);font-size:clamp(24px,min(5vh,3.4vw),42px)}
+ #pad button{height:clamp(52px,min(10.5vh,7.4vw),160px);font-size:clamp(24px,min(4.6vh,3.4vw),70px)}
+ #pad small{font-size:clamp(13px,1.4vh,21px)}
 }
 @media(max-height:480px) and (min-width:520px){
- #app{--g:8px;--w:240px}
+ #app{--g:8px;--w:240px;--i:44px}
  #new{flex:1}
  .ic{width:40px}
  h1{display:none}
@@ -117,25 +306,64 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 
 @media(max-height:700px){#tip{display:none}}
 
-#cover{position:absolute;inset:0;z-index:10;border-radius:inherit;background:var(--ink);color:#fff;display:grid;place-content:center;justify-items:center;gap:14px;font-size:20px}
-.main{min-height:48px;padding:0 24px;border-radius:12px;background:var(--sun);color:var(--ink);font-weight:500}
-#toast{position:fixed;z-index:20;left:50%;top:66px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
+#cover{position:absolute;inset:0;z-index:10;border-radius:inherit;background:var(--panel);color:var(--panel-ink);display:grid;place-content:center;justify-items:center;gap:14px;font-size:20px}
+.main{min-height:48px;padding:0 24px;border-radius:var(--btn-round);background:var(--accent);color:var(--accent-ink);font-weight:500}
+#toast{position:fixed;z-index:20;left:50%;top:66px;transform:translateX(-50%);background:var(--panel-ink);color:var(--panel);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
-dialog{border:0;border-radius:20px;padding:22px;width:min(400px,calc(100vw - 32px));max-height:calc(100% - 24px);overflow:auto;color:var(--ink);background:#fff}
-dialog::backdrop{background:#062236b3}
+dialog{border:0;border-radius:20px;padding:22px;width:min(400px,calc(100vw - 32px));max-height:calc(100% - 24px);overflow:auto;color:var(--panel-ink);background:var(--panel)}
+dialog::backdrop{background:#0a1420b3}
 dialog h2{font-size:28px;line-height:1.1;margin:0 0 6px}
-dialog p{margin:0 0 16px;color:#3d566d;font-weight:400}
-#levels{display:grid;gap:8px}
-#levels button{min-height:58px;border-radius:12px;background:#dcebf8;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:8px 16px;gap:0 12px}
-#levels button:hover,#levels [aria-current=true]{background:var(--sun)}
+dialog p{margin:0 0 16px;color:var(--panel-soft);font-weight:400}
+dialog h3{font-size:17px;font-weight:500;margin:18px 0 8px}
+#menu{width:min(720px,calc(100vw - 32px))}
+.path{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}
+/* A level on the path is a small tray holding one tile, in the style of that level. */
+.step{background:var(--grain),var(--tray)}
+.step{display:grid;justify-items:center;gap:7px;padding:7px 4px 6px;border-radius:min(var(--btn-round),14px)}
+.face{display:grid;place-items:center;width:min(44px,100%);aspect-ratio:1;border-radius:var(--round);font-size:calc(21px*var(--num-size));line-height:1;color:var(--given-num);text-shadow:var(--carve);background:var(--gloss),var(--grain),var(--given);box-shadow:0 3px 0 var(--given-edge)}
+.done .face{color:var(--lit-num);background:var(--gloss),var(--grain),var(--lit);box-shadow:0 3px 0 var(--lit-edge)}
+.step:disabled{cursor:default}
+.step:disabled .face{opacity:.6}
+.step>.i{width:15px;height:15px;color:var(--given-num);background:var(--given);border-radius:50%;padding:2px}
+.step[aria-current=true]{outline:3px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 6px #10273d}
+.stars{display:flex;gap:1px;padding:1px 4px;border-radius:9px;background:#101a26}
+.stars svg{width:12px;height:12px;fill:#ffffff40}
+.stars svg.on{fill:#ffd23f}
+#won .stars{width:max-content;gap:4px;padding:8px 14px;border-radius:14px;margin:0 0 12px}
+#won .stars svg{width:36px;height:36px}
+#won #note{margin:12px 0 0;color:var(--panel-ink)}
+/* All the art styles on one screen. Each card is a real piece of the game: its wall, and two trays with tiles. */
+#styles{width:min(1120px,calc(100vw - 24px));height:min(820px,calc(100% - 24px));padding:clamp(12px,2.4vmin,22px)}
+#styles[open]{display:flex;flex-direction:column;gap:clamp(8px,1.6vmin,14px)}
+#styles h2,#styles .row{margin:0}
+#styles .cards{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:clamp(6px,1.4vmin,14px)}
+.card{position:relative;overflow:hidden;container:card/size;border-radius:14px;background:var(--page);color:var(--page-ink);outline-offset:0}
+.card .wall{position:absolute;inset:0}
+.card .mini{--t:min(38cqw,58cqh);position:absolute;left:50%;top:43%;width:calc(var(--t)*3.1);height:calc(var(--t)*3.1);transform:translate(-50%,-50%)}
+.card .trays{container-type:size;width:100%;height:100%;display:grid;place-content:center}
+.card .pair{display:grid;grid-template:32cqmin/32cqmin 32cqmin;gap:2.4cqmin}
+.card .tray{animation:none}
+.card .name{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);padding:2px 12px;border-radius:99px;background:var(--panel);color:var(--panel-ink);font:400 clamp(13px,2vmin,17px)/1.45 "Rubik Variable",system-ui,sans-serif;white-space:nowrap;box-shadow:0 0 0 1px color-mix(in srgb,var(--panel-ink) 35%,transparent)}
+.card:hover .name{background:var(--accent);color:var(--accent-ink)}
+.card[aria-pressed=true]{box-shadow:0 0 0 3px var(--ring-gap),0 0 0 6px var(--ring)}
+.card:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+#styles{--ring:var(--panel-ink);--ring-gap:var(--panel)}
+#styles .row [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+/* Tall cards stack the two trays; low ones put the name beside them. */
+@container card (max-aspect-ratio:1/1){.card .mini{--t:min(70cqw,36cqh);top:41%}.card .pair{grid-template:32cqmin 32cqmin/32cqmin}.card .name{padding:2px 9px;bottom:3%}}
+@container card (max-height:110px) and (min-aspect-ratio:1/1){.card .mini{--t:min(28cqw,80cqh);left:67%;top:50%}.card .name{left:4%;bottom:50%;transform:translateY(50%);padding:2px 9px}}
+#levels{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#levels button{min-height:58px;border-radius:12px;background:var(--panel-key);display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:8px 16px;gap:0 12px}
+#levels button:hover,#levels [aria-current=true]{background:var(--accent);color:var(--accent-ink)}
 #levels b{font-size:18px;font-weight:500}
 #levels small{font-size:14px;font-weight:400;grid-row:2}
 #levels i{font-style:normal;font-size:14px;grid-row:1/3;grid-column:2;text-align:right}
 .row{display:flex;gap:8px;margin-top:14px}
-.row button{flex:1;min-height:48px;border-radius:12px;background:#e6edf3}
+.row button{flex:1;min-height:48px;border-radius:12px;background:var(--panel-key)}
 #next{width:100%;margin-top:14px}
 #next+.row{margin-top:8px}
 dl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 4px}
-dt{font-size:14px;color:#3d566d;font-weight:400}dd{margin:0;font-size:26px;font-variant-numeric:tabular-nums}
+dt{font-size:14px;color:var(--panel-soft);font-weight:400}dd{margin:0;font-size:26px;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.path{grid-template-columns:repeat(3,1fr)}#levels{grid-template-columns:1fr}}
 .sr{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(prefers-reduced-motion:reduce){.tray{animation:none}.c.nudge::before{animation:none;box-shadow:0 0 0 .07em #ffd23fb3}*:not(.tray){animation-duration:.01s!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#wall svg{animation:none!important}.tray{animation:none}.c.nudge::before{animation:none;box-shadow:0 0 0 .07em var(--accent)}*:not(.tray){animation-duration:.01s!important;transition:none!important}}
