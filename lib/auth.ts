@@ -21,6 +21,7 @@ async function setUp() {
     socialProviders: signInReady
       ? { google: { clientId: GOOGLE_CLIENT_ID!, clientSecret: GOOGLE_CLIENT_SECRET!, prompt: 'select_account' } }
       : {},
+    user: { deleteUser: { enabled: true } }, // takes their scores with it
   });
   // Creates whatever tables are missing, so a new database needs no separate step.
   await (await getMigrations(auth.options)).runMigrations();

@@ -1,7 +1,7 @@
 import type { StyleId } from './levels';
 
 /** Every sound is synthesised here, so there are no audio files to load. Each art style has its own instruments. */
-export type Sound = 'intro' | 'pick' | 'fit' | 'line' | 'wrong' | 'level';
+export type Sound = 'intro' | 'pick' | 'fit' | 'line' | 'wrong' | 'level' | 'lost';
 /** `digit` gives each number its own pitch. `lines` is how many rows, columns or boxes were finished at once. */
 export type SoundOptions = { digit?: number; lines?: number };
 
@@ -501,6 +501,9 @@ export function schedule(ctx: BaseAudioContext, style: StyleId, sound: Sound, { 
     }
     case 'wrong': // two soft notes that sag
       kit.wrong(tools);
+      break;
+    case 'lost': // the opening of the fanfare, walking back down
+      fanfare.slice(0, 4).reverse().forEach((step, i) => ring(i * 0.2, step, 1.2, 0.15));
       break;
     case 'intro':
       fanfare.slice(0, 4).forEach((step, i) => ring(i * 0.13, step, 1.3, 0.17));

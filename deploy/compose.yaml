@@ -1,0 +1,38 @@
+# Runs on the server as /srv/sites/sudoku/compose.yaml. Values come from the .env next to it.
+services:
+  web:
+    image: ${IMAGE}
+    restart: unless-stopped
+    ports: ['127.0.0.1:${PORT}:3000']
+    environment:
+      DATABASE_URL: postgresql://sudoku:${POSTGRES_PASSWORD}@db/sudoku
+      BETTER_AUTH_URL: https://${DOMAIN}
+      BETTER_AUTH_SECRET:
+      GOOGLE_CLIENT_ID:
+      GOOGLE_CLIENT_SECRET:
+      CONTACT_EMAIL:
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      start_period: 30s
+      start_interval: 1s
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sudoku
+      POSTGRES_DB: sudoku
+      POSTGRES_PASSWORD:
+    volumes: ['./postgres:/var/lib/postgresql']
+    shm_size: 128mb
+    healthcheck:
+      test: [CMD, pg_isready, -q, -h, 127.0.0.1, -U, sudoku]
+      interval: 30s
+      start_period: 60s
+      start_interval: 1s

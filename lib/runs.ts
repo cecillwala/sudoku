@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { getSecret } from './auth';
-import { PATH } from './levels';
+import { LIVES, PATH } from './levels';
 import { solve } from './sudoku';
 
 /**
@@ -33,7 +33,7 @@ export type Result = { run: string; values: number[]; seconds: number; mistakes:
 export function checkResult(body: Partial<Result> | null): { level: number; seconds: number; mistakes: number } | null {
   if (typeof body?.run !== 'string' || !Array.isArray(body.values) || !isCount(body.seconds) || !isCount(body.mistakes)) return null;
   const run = readRun(body.run);
-  if (!run || !isLevel(run.level)) return null;
+  if (!run || !isLevel(run.level) || body.mistakes >= LIVES) return null;
 
   const given = [...PATH[run.level - 1].given].map(Number);
   if (!solutions.has(run.level)) solutions.set(run.level, solve(given, 1).solution.join(''));

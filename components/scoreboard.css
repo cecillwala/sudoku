@@ -20,8 +20,11 @@
 #scoreboard .row{margin-top:6px}
 #scoreboard .row input{flex:1;width:0}
 #scoreboard .row button{flex:none}
+#scoreboard .row span{flex:1}
+#scoreboard .small{display:flex;justify-content:space-between;font-size:14px}
+#scoreboard .small :is(a,button){min-height:32px;padding:0;display:flex;align-items:center;color:inherit;background:none;border:0;box-shadow:none;text-decoration:underline}
 /* Google asks for its own colours on this button, whatever the art style. */
 #scoreboard .google{display:flex;align-items:center;justify-content:center;gap:10px;color:#1f1f1f;background:#fff;border:1px solid #747775}
 #scoreboard .google svg{width:20px;height:20px}
 #scoreboard [role=alert]{font-weight:500}
-@media(max-width:400px){#scoreboard .row{flex-wrap:wrap}#scoreboard .row input{flex-basis:100%}#scoreboard .row button{flex:1}}
+@media(max-width:400px){#scoreboard .row{flex-wrap:wrap}#scoreboard .row :is(input,span){flex-basis:100%}#scoreboard h2{font-size:24px}#scoreboard .row button{flex:1}}

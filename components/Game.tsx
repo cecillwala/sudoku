@@ -15,7 +15,7 @@ import '@fontsource/sedgwick-ave-display/latin-400.css';
 import '@fontsource/rubik-wet-paint/latin-400.css';
 import Wall from './Wall';
 import { CELLS, DIGITS, LEVELS, PEERS, UNITS, col, makePuzzle, row, solve } from '@/lib/sudoku';
-import { CHAPTERS, MISTAKES_FOR_STAR, PATH, STYLES, starsFor, type LevelResult, type StyleId } from '@/lib/levels';
+import { CHAPTERS, LIVES, MISTAKES_FOR_STAR, PATH, STYLES, starsFor, type LevelResult, type StyleId } from '@/lib/levels';
 import { play, setMuted, setSoundStyle, startSound } from '@/lib/sound';
 
 type Moment = [values: number[], notes: number[]];
@@ -30,7 +30,7 @@ type GameState = {
   n: number[]; // pencil notes, one bit per digit
   u: Moment[]; // undo history
   t: number; // seconds played
-  m: number; // mistakes
+  m: number; // mistakes, which undo doesn't take back
 };
 type GameProps = {
   /** Called when a path level opens. `resumed` is true if it was already under way before the page loaded. */
@@ -53,6 +53,7 @@ type Drag = {
 };
 
 const FLIGHT_MS = 420;
+const LOST_MS = 1300; // time to see the last mistake before the window opens
 const LANDING_MS = 1100; // the longest landing in globals.css
 const DROP_MS = 150; // a dragged brick is already there, so it only has to settle
 const NUDGE_MS = 10_000;
@@ -166,7 +167,7 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
   const [paused, setPaused] = useState(false);
   const [started, setStarted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [dialog, setDialog] = useState<'menu' | 'styles' | 'won' | null>(null);
+  const [dialog, setDialog] = useState<'menu' | 'styles' | 'won' | 'lost' | null>(null);
   const [best, setBest] = useState<Record<string, number>>({});
   const [progress, setProgress] = useState<Progress>({});
   const [styleChoice, setStyleChoice] = useState<StyleId | null>(null); // null follows the level
@@ -197,7 +198,9 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
   const [target, setTarget] = useState<number | null>(null); // box under the dragged brick
 
   const solved = !!game && isSolved(game);
-  const locked = !game || busy || paused || solved;
+  const lives = Math.max(0, LIVES - (game?.m ?? 0));
+  const lost = !!game && !solved && !lives;
+  const locked = !game || busy || paused || solved || lost;
   const style = styleChoice ?? styleOf(game);
   const open = Math.min(PATH.length, Math.max(0, ...Object.keys(progress).map(Number)) + 1); // the furthest level you can play
   const callbacks = useRef({ onLevelStart, onLevelComplete });
@@ -297,6 +300,15 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
   }, [solved]);
 
   useEffect(() => {
+    if (!lost) return;
+    const timer = setTimeout(() => {
+      play('lost');
+      setDialog('lost');
+    }, LOST_MS);
+    return () => clearTimeout(timer);
+  }, [lost]);
+
+  useEffect(() => {
     const bump = () => setActivity((n) => n + 1);
     addEventListener('pointerdown', bump, true);
     addEventListener('keydown', bump, true);
@@ -332,6 +344,12 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
     store(STYLE_KEY, next);
     setSoundStyle(next ?? styleOf(game));
     play('intro');
+  }
+
+  /** The same puzzle from the beginning, with a fresh clock and all lives. */
+  function restart() {
+    setDialog(null);
+    if (game) begin(newGame(game.l, game.g, game.sol, game.p, game.s));
   }
 
   /** Free play: a random puzzle at a chosen difficulty. */
@@ -418,6 +436,7 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
 
   /** Puts `d` in box `i`. Returns true if a brick was placed. */
   function enter(d: number, i = selected, dropped?: DOMRect): boolean {
+    if (lost) setDialog('lost');
     if (locked) return false;
     setStarted(true);
     if (isRight(game, i)) {
@@ -444,7 +463,8 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
       next.m++;
       setGame(next);
       fly(i, d, dropped, () => {
-        setStatus(`${d} is wrong here`);
+        const left = LIVES - next.m;
+        setStatus(`${d} is wrong here. ${left === 1 ? '1 life' : `${left} lives`} left`);
         play('wrong');
         shake();
       });
@@ -472,7 +492,7 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
     const stars = starsFor(level, t, m), old = progress[level];
     setWon(stars);
     setWinText(
-      !old ? `Target time ${clock(PATH[level - 1].target)}, at most ${MISTAKES_FOR_STAR} mistakes.`
+      !old ? `Target time ${clock(PATH[level - 1].target)}, at most ${MISTAKES_FOR_STAR} mistake.`
         : t < old.t ? `New best time. The old one was ${clock(old.t)}.`
           : `Your best time is ${clock(old.t)}.`,
     );
@@ -516,7 +536,7 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
   }
 
   function togglePause() {
-    if (game && !busy && !solved) setPaused(!paused);
+    if (game && !busy && !solved && !lost) setPaused(!paused);
   }
 
   async function toggleFull() {
@@ -735,7 +755,11 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
         <div id="stats">
           <b id="time">{clock(game?.t ?? 0)}</b>
           <span id="lvl">{game && `${heading}, ${styleName(style)}`}</span>
-          <span id="mist">{game?.m === 1 ? '1 mistake' : `${game?.m ?? 0} mistakes`}</span>
+          <span id="lives" role="img" aria-label={`${lives} of ${LIVES} lives left`} title="A mistake costs a life">
+            {Array.from({ length: LIVES }, (_, i) => (
+              <svg key={i} className={i < lives ? undefined : 'gone'} viewBox="0 0 24 24"><path d="M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 11.5 19 15 12 20z" /></svg>
+            ))}
+          </span>
           {tip && <p id="tip" className={tip}>Drag a number onto a box, or pick a box and then a number.</p>}
         </div>
         <div id="frame">
@@ -789,7 +813,7 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
 
       <Dialog id="menu" open={dialog === 'menu'} onClose={() => setDialog((d) => (d === 'menu' ? null : d))}>
         <h2 id="menu-title">Levels</h2>
-        <p>Every level has its own look and sounds. Solve one to open the next.</p>
+        <p>Every level has its own look and sounds. Solve one to open the next. You have {LIVES} lives, and every mistake costs one.</p>
         {CHAPTERS.map((chapter, c) => (
           <section key={chapter.name}>
             <h3>{chapter.name}</h3>
@@ -827,15 +851,13 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
         <div className="row">
           <button
             id="again"
-            onClick={() => {
-              setDialog(null);
-              if (game) begin(newGame(game.l, game.g, game.sol, game.p, game.s));
-            }}
+            onClick={restart}
           >
             Restart this puzzle
           </button>
-          <button id="cancel" onClick={() => setDialog(null)}>{solved ? 'Close' : 'Keep playing'}</button>
+          <button id="cancel" onClick={() => setDialog(null)}>{solved || lost ? 'Close' : 'Keep playing'}</button>
         </div>
+        <p className="legal"><a href="/privacy">Privacy</a></p>
       </Dialog>
 
       <Dialog id="styles" open={dialog === 'styles'} onClose={() => setDialog((d) => (d === 'styles' ? null : d))}>
@@ -848,6 +870,16 @@ export default function Game({ onLevelStart, onLevelComplete, children }: GamePr
         <div className="row">
           <button aria-pressed={!styleChoice} onClick={() => pickStyle(null)}>Change with each level</button>
           <button onClick={() => setDialog(null)}>Close</button>
+        </div>
+      </Dialog>
+
+      <Dialog id="lost" open={dialog === 'lost'} onClose={() => setDialog((d) => (d === 'lost' ? null : d))}>
+        <h2 id="lost-title">Out of lives</h2>
+        <p>That was mistake number {LIVES}{level ? ` on level ${level}` : ''}. Try the same puzzle again with a fresh clock and {LIVES} new lives.</p>
+        <button className="main" id="retry" onClick={restart}>Try again</button>
+        <div className="row">
+          <button onClick={() => setDialog(null)}>See board</button>
+          <button onClick={() => setDialog('menu')}>All levels</button>
         </div>
       </Dialog>
 

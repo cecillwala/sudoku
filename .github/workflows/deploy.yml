@@ -1,0 +1,32 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy
+env:
+  IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+  GITHUB_TOKEN: ${{ github.token }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t "$IMAGE" .
+      - run: echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - run: docker push "$IMAGE"
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { packages: read }
+    steps:
+      # The server only lets this key deploy this site. It uses the token once, to pull the image.
+      - run: |
+          install -m 600 /dev/null key && printf '%s\n' "$DEPLOY_KEY" > key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > known_hosts
+          echo "$GITHUB_TOKEN" | ssh -i key -o IdentitiesOnly=yes -o UserKnownHostsFile=known_hosts "deploy@$DEPLOY_HOST" "$IMAGE"
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}

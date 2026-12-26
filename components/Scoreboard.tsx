@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { signIn, signOut } from '@/lib/auth-client';
+import { deleteUser, signIn, signOut } from '@/lib/auth-client';
 import { PATH } from '@/lib/levels';
 import type { Row } from '@/lib/scoreboard';
 import './scoreboard.css';
@@ -105,6 +105,7 @@ function Account({ me, problem, onChange }: Omit<PanelProps, 'onClose'>) {
   const [error, setError] = useState(problem);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [deleting, setDeleting] = useState(false); // asked to delete, not confirmed yet
 
   async function start() {
     setBusy(true);
@@ -139,6 +140,19 @@ function Account({ me, problem, onChange }: Omit<PanelProps, 'onClose'>) {
     setBusy(false);
   }
 
+  async function remove() {
+    setBusy(true);
+    setError('');
+    const { error } = await deleteUser();
+    if (error) {
+      // A sign-in more than a day old isn't enough for this.
+      const old = error.code === 'SESSION_EXPIRED';
+      setError(old ? 'To delete your account, sign out, sign in again and then delete it.' : 'Your account could not be deleted. Try again in a moment.');
+    } else await onChange();
+    setDeleting(false);
+    setBusy(false);
+  }
+
   if (!me) return null;
   if (!me.ready) return <p>Sign-in isn’t set up yet, so scores aren’t being saved.</p>;
   return (
@@ -151,6 +165,18 @@ function Account({ me, problem, onChange }: Omit<PanelProps, 'onClose'>) {
             <button disabled={busy}>{saved ? 'Saved' : 'Save'}</button>
             <button type="button" disabled={busy} onClick={leave}>Sign out</button>
           </div>
+          {deleting ? (
+            <div className="row" role="group" aria-label="Delete your account and all your scores?">
+              <span>Delete your account and all your scores? This can’t be undone.</span>
+              <button type="button" disabled={busy} onClick={remove}>Delete</button>
+              <button type="button" disabled={busy} autoFocus onClick={() => setDeleting(false)}>Keep</button>
+            </div>
+          ) : (
+            <p className="small">
+              <button type="button" onClick={() => setDeleting(true)}>Delete account</button>
+              <a href="/privacy">Privacy</a>
+            </p>
+          )}
         </form>
       ) : (
         <>
@@ -164,6 +190,7 @@ function Account({ me, problem, onChange }: Omit<PanelProps, 'onClose'>) {
             </svg>
             Sign in with Google
           </button>
+          <p className="small"><a href="/privacy">Privacy</a></p>
         </>
       )}
       {error && <p role="alert">{error}</p>}
