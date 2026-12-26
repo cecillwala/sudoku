@@ -10,6 +10,7 @@ import Board from './scores/Board';
 import RivalView from './scores/RivalView';
 import StreakView from './scores/StreakView';
 import { Tile } from './scores/shared';
+import { Waiting } from './Loader';
 import Window from './Window';
 import './scoreboard.css';
 
@@ -101,7 +102,7 @@ function Panel({ me, tab, onTab, onChange, level: playing, unlocked, openLevel, 
         </div>
       )}
       {tab === 'today' && streak && <StreakView streak={streak} onPlay={onPlayToday && (() => { close(); onPlayToday(); })} />}
-      {rows === 'loading' ? <p className="message">Loading scores</p>
+      {rows === 'loading' ? <Waiting>Loading scores</Waiting>
         : rows === 'failed' ? <p className="message">The scoreboard can’t be reached right now.</p>
         : <Board key={tab === 'level' ? level : tab} rows={rows} show={tab === 'overall' ? 'levels' : 'seconds'} was={was} onPick={pick} />}
       {Array.isArray(rows) && !rows.length && me?.ready && <p className="message">{EMPTY[tab](level)}</p>}

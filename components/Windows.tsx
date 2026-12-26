@@ -290,7 +290,7 @@ export function LevelsWindow({ open, onClose, level, free, unlocked, progress, b
           </button>
         ))}
       </div>
-      <p className="legal"><a href="/privacy">Privacy</a></p>
+      <p className="legal"><a href="/?welcome">About the game</a><a href="/privacy">Privacy</a></p>
     </Window>
   );
 }
@@ -302,7 +302,8 @@ const SAMPLE: [digit: number, kind: string][][] = [
   [[3, 'given'], [9, 'same'], [0, ''], [0, ''], [5, 'given'], [1, ''], [8, 'given'], [2, 'sel'], [0, 'peer']],
 ];
 
-function StyleCard({ id, name, chosen, onPick }: { id: StyleId; name: string; chosen: boolean; onPick: () => void }) {
+/** An art style on a card. */
+export function StyleCard({ id, name, chosen, onPick }: { id: StyleId; name: string; chosen: boolean; onPick: () => void }) {
   return (
     <button className={`card s-${id}`} data-style={id} aria-pressed={chosen} aria-label={name} data-focus={chosen || undefined} onClick={onPick}>
       <Wall style={id} still />

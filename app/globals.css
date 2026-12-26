@@ -464,6 +464,7 @@ dialog h3{font-size:17px;font-weight:500;margin:18px 0 8px}
 .pips .on{opacity:1}
 .win .legal{margin-top:12px;font-size:14px;text-align:center}
 .legal a{color:inherit}
+.legal a+a{margin-left:18px}
 /* All the art styles on one screen. Each card is a real piece of the game: its wall, and two trays with tiles. */
 #styles{--wide:1120px;height:min(860px,100dvh - 20px)}
 #styles :is(.win-frame,.win-panel,.win-body){flex:1}

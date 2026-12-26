@@ -1,6 +1,6 @@
 import * as T from 'three';
 import type { StyleId } from '@/lib/levels';
-import { EYES, HOP, faceAt, hopPart, poseAt, springOf, type Eyes, type Mood, type Mouth, type Part, type Pose } from './acting';
+import { EYES, HOP, faceAt, hopPart, poseAt, springOf, type Eyes, type Mood, type Move, type Mouth, type Part, type Pose } from './acting';
 import { LOOKS, drawn, outline, rim, skin, toon, type Look, type Skin } from './looks';
 import { ball, bean, clamp, cube, eyeball, heartHalf, isKept, lidShape, once, pill, tileShape, tube } from './shapes';
 
@@ -21,7 +21,7 @@ export default class Figure {
   private readonly fill = new T.AmbientLight('#fff');
   private readonly shade: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial>;
 
-  private mood: Mood = 'sleep';
+  private mood: Mood | Move = 'sleep';
   private t = 0; // seconds in this mood
   private clock = 0; // seconds in all, for blinking
   private springs: Partial<Record<Part, { at: number; speed: number }>> = {};
@@ -67,7 +67,7 @@ export default class Figure {
   }
 
   /** Changes what it wears, does and carries on its back. The mood starts from its beginning. */
-  act(style: StyleId, mood: Mood, digit?: number) {
+  act(style: StyleId, mood: Mood | Move, digit?: number) {
     const redress = style !== this.style;
     if (redress) this.dress(style);
     if (redress || digit !== this.digit) this.write(digit);
@@ -233,6 +233,7 @@ export default class Figure {
     mouth.add(grin);
     this.mouths = {
       grin,
+      smile: line([[-0.18, 0], [-0.1, -0.08], [0, -0.11], [0.1, -0.08], [0.18, 0]]),
       side: line([[-0.2, 0.03], [-0.1, -0.06], [0.02, -0.08], [0.14, -0.03]]),
       oh: hole(0.09, 0.11),
       frown: line([[-0.16, -0.12], [-0.08, -0.05], [0, -0.03], [0.08, -0.05], [0.16, -0.12]]),
@@ -333,6 +334,7 @@ export default class Figure {
     const { t, mood, look, body } = this;
     const at = Object.fromEntries(Object.entries(this.springs).map(([part, spring]) => [part, spring.at])) as Pose;
     this.root.position.x = this.shade.position.x = at.x;
+    this.root.rotation.y = at.turn;
     body.scale.set(1 + at.squash * 0.75, 1 - at.squash, 1 + at.squash * 0.75);
     body.position.y = at.y - at.squash;
     body.rotation.set(at.pitch, at.yaw + this.spin() * 2 * PI, at.roll, 'YXZ');
@@ -365,14 +367,14 @@ export default class Figure {
 
     this.hands.forEach((hand, i) => {
       const side = i ? 1 : -1, n = i as 0 | 1, stretch = at[`hs${n}`];
-      hand.position.set(side * at[`hx${n}`], at[`hy${n}`] + (mood === 'cheer' ? at.y : 0.4 * max(0, at.y)), at[`hz${n}`]);
+      hand.position.set(side * at[`hx${n}`], at[`hy${n}`] + (mood === 'cheer' || mood === 'hop' ? at.y : 0.4 * max(0, at.y)), at[`hz${n}`]);
       hand.rotation.z = -side * at[`hc${n}`];
       hand.scale.set(1 / sqrt(stretch), stretch, 1);
     });
     this.feet.forEach((foot, i) => {
-      const side = i ? 1 : -1;
-      foot.position.set(side * at.fx, GROUND + 0.225 + at.fy, at.fz);
-      foot.rotation.set(at.fa, side * at.fo, 0, 'YXZ');
+      const side = i ? 1 : -1, n = i as 0 | 1;
+      foot.position.set(side * at.fx, GROUND + 0.225 + at.fy + at[`sy${n}`], at.fz + at[`sz${n}`]);
+      foot.rotation.set(at.fa + at[`sa${n}`], side * at.fo, 0, 'YXZ');
     });
 
     this.redden(mood === 'hurt' && t < 0.28);

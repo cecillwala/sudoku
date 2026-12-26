@@ -4,15 +4,7 @@ import {
   useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
   type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode,
 } from 'react';
-import '@fontsource/zilla-slab/latin-400.css';
-import '@fontsource/fredoka/latin-400.css';
-import '@fontsource/patrick-hand/latin-400.css';
-import '@fontsource/silkscreen/latin-400.css';
-import '@fontsource/quicksand/latin-400.css';
-import '@fontsource/cinzel/latin-400.css';
-import '@fontsource/tilt-neon/latin-400.css';
-import '@fontsource/sedgwick-ave-display/latin-400.css';
-import '@fontsource/rubik-wet-paint/latin-400.css';
+import './fonts';
 import Bits from './Bits';
 import Mascot, { warmMascot } from './Mascot';
 import { VolumeBar, VolumeButton, useVolume } from './Volume';
@@ -25,6 +17,7 @@ import {
   CHAPTERS, HINTS, LIVES, MISTAKES_FOR_STAR, PATH, STYLES, starsFor,
   type ExtraPuzzle, type LevelResult, type Move, type StyleId,
 } from '@/lib/levels';
+import { finishLoading } from '@/lib/loading';
 import { play, setSoundStyle, startSound } from '@/lib/sound';
 
 type Moment = [values: number[], notes: number[]];
@@ -55,6 +48,8 @@ export type GameLinks = {
 /** What a race needs to know. `key` is that of an extra puzzle, and `filled` counts right numbers the player put in. */
 export type Now = { key: string | null; seconds: number; filled: number; running: boolean };
 type GameProps = {
+  /** Starts a new player's first level at once, because the welcome page has already introduced it. */
+  begin?: boolean;
   /** Called when a path level opens. `resumed` is true if it was already under way before the page loaded. */
   onLevelStart?: (level: number, options: { resumed: boolean }) => void;
   /** Called once when a path level is solved. What it returns is shown in the win window, once the stars have landed. */
@@ -147,7 +142,7 @@ function Confetti() {
   );
 }
 
-export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, winExtra, menuTop, strip, children }: GameProps) {
+export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, winExtra, menuTop, strip, children, begin: startsAtOnce = false }: GameProps) {
   const [game, setGame] = useState<GameState | null>(null);
   const [selected, setSelected] = useState(0);
   const [noting, setNoting] = useState(false);
@@ -193,18 +188,24 @@ export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, w
   const style = styleChoice ?? styleOf(game);
   const open = Math.min(PATH.length, Math.max(0, ...Object.keys(progress).map(Number)) + 1); // the furthest level you can play
   const callbacks = useRef({ onLevelStart, onLevelComplete, onExtraComplete });
+  const skipIntro = useRef(startsAtOnce);
   const round = useRef(0); // tells a late answer that its game is over
   useEffect(() => {
     callbacks.current = { onLevelStart, onLevelComplete, onExtraComplete };
   });
 
+  const ready = !!game;
   useBeforePaint(() => {
+    if (!ready) return; // until then the page keeps the style that lib/arrival.ts gave it
     // The style lives on the page itself, so dialogs and anything else on the page can use its colours.
     document.documentElement.dataset.style = style;
     setSoundStyle(style);
     const page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page);
-  }, [style]);
+  }, [style, ready]);
+  useEffect(() => {
+    if (ready) finishLoading();
+  }, [ready]);
 
   /* ---------- starting and saving ---------- */
   const begin = useCallback((next: GameState, resumed = false) => {
@@ -244,7 +245,7 @@ export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, w
     }
     const done = Math.max(0, ...Object.keys(path ?? {}).map(Number));
     begin(newLevel(Math.min(PATH.length, done + 1)));
-    setDialog('intro');
+    if (!skipIntro.current) setDialog('intro');
   }, [begin]);
 
   useEffect(() => startSound(), []);
@@ -280,7 +281,6 @@ export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, w
     return () => clearTimeout(timer);
   }, [ouch]);
 
-  const ready = !!game;
   useEffect(() => (ready ? warmMascot(style) : undefined), [ready, style]);
 
   useEffect(() => {

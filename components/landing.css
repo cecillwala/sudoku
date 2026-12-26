@@ -1,0 +1,105 @@
+/* The welcome page. It scrolls inside itself, because the game locks the page in place. */
+#welcome{height:100%;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--page-soft) transparent}
+[data-skip] #welcome{display:none}
+html:not([data-skip]) #loader{display:none}
+#welcome main{--pad:18px;max-width:1180px;margin:0 auto;padding:0 var(--pad) 40px}
+:where(#welcome) :is(p,h2){margin:0;text-wrap:pretty}
+#welcome h2{font-size:28px;font-weight:500;line-height:1.15}
+
+/* --s is the board and --m is Masu, who walks on top of it. */
+.hero{--m:118px;--s:min(100vw - 2*var(--pad),520px);display:grid;justify-items:center;gap:14px;padding:22px 0 30px}
+.hero-words{display:grid;justify-items:center;gap:8px;text-align:center}
+.hero h1.hero-title{--tile:min(54px,13vw);display:block;margin:0 0 4px;font-size:inherit}
+.hero .bricks{position:static;gap:0}
+.hero .bricks .c{margin-inline:1px}
+.lede{font:400 21px/1.25 var(--font);color:var(--page-ink)}
+.rule{display:none;max-width:25em;color:var(--page-soft)}
+.hero-play p{margin-top:13px;text-align:center;font-size:14px;color:var(--page-soft)}
+.hero-board{position:relative;width:var(--s)}
+.demo{container-type:size;width:var(--s);height:var(--s)}
+.demo-board{width:100%;height:100%;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:max(5px,1.6cqmin) max(3px,.6cqmin);padding-bottom:1.2cqmin}
+.s-graffiti .demo-board{gap:max(7px,2.1cqmin) max(4px,1.2cqmin)}
+.demo .c:not(.landed) .brick:not(.hop){animation:none}
+
+.guide{position:relative;z-index:6;container-type:inline-size;height:var(--m);margin-bottom:calc(var(--m)*-.09)}
+.guide-masu{position:absolute;left:0;bottom:0;width:var(--m);height:var(--m);background:none;transform:translateX(calc(var(--side)*(100cqw - var(--m))));transition:transform 1.7s linear}
+.guide.left:not(.walking) .guide-masu,.guide.right:not(.walking) .guide-masu{transition:none}
+.guide .mover{--size:var(--m)}
+.guide.left.walking .mover{transform:scaleX(-1)}
+.guide.left.walking.arriving .mover{transform:none}
+.guide .to-walk{--loop:.52s}
+.bubble{padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.35;color:var(--panel-ink);background:var(--panel);box-shadow:0 0 0 2px var(--tray-edge),0 6px 12px #02101c40}
+.bubble::before{content:"";position:absolute;width:12px;height:12px;background:inherit;box-shadow:-2px 2px 0 0 var(--tray-edge);rotate:45deg}
+.guide .bubble{position:absolute;bottom:26%;width:max-content;max-width:min(330px,100cqw - var(--m) - 14px);animation:bubble .35s cubic-bezier(.2,.9,.3,1.3)}
+.guide.left .bubble{left:calc(var(--m) + 8px);transform-origin:0 70%}
+.guide.right .bubble{right:calc(var(--m) + 8px);transform-origin:100% 70%}
+.guide .bubble::before{bottom:18px}
+.guide.left .bubble::before{left:-6px}
+.guide.right .bubble::before{right:-6px;rotate:225deg}
+@keyframes bubble{from{opacity:0;transform:scale(.6)}}
+
+.looks{padding:26px 0 8px;text-align:center}
+.looks p{margin:6px auto 0;max-width:34em;color:var(--page-soft)}
+.welcome-cards{--ring:var(--accent);--ring-gap:var(--page);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.welcome-cards .card{height:min(200px,34vw)}
+.welcome-cards:empty{min-height:calc(min(200px,34vw)*3 + 20px)}
+
+.plates{display:grid;gap:18px;margin-top:34px}
+.plate{--btn-edge:color-mix(in srgb,var(--panel-key) 68%,#000);display:grid;align-content:start;padding:20px 20px 24px;border:9px solid transparent;border-radius:24px;color:var(--panel-ink);background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--grain) border-box,var(--tray) border-box;box-shadow:0 8px 0 var(--tray-edge),0 20px 30px #02101c40}
+.plate:nth-child(4n+2),.plate:nth-child(4n+3){background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--grain) border-box,var(--tray-alt) border-box;box-shadow:0 8px 0 var(--tray-alt-edge),0 20px 30px #02101c40}
+#welcome .plate h2{margin-bottom:6px;font-size:25px}
+.plate>p{color:var(--panel-soft)}
+.plate-show{display:grid;align-content:center;min-height:128px;margin-bottom:18px}
+.plate-show .race{font-size:15px;box-shadow:none;padding:0;background:none}
+.plate-show.social{gap:14px}
+.plate-show.hinting{display:flex;align-items:center;gap:12px}
+.hinting .mover{--size:128px;flex:none;margin:-6px}
+.hinting .bubble{position:relative;flex:1;box-shadow:0 0 0 2px var(--tray-edge)}
+.hinting .bubble::before{right:-6px;top:50%;margin-top:-6px;rotate:225deg}
+.path-show .face{z-index:1}
+.path-show{--road:var(--panel-ink);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 0 10px}
+
+#welcome footer{display:grid;justify-items:center;gap:12px;margin-top:26px;text-align:center}
+#welcome footer .mover{--size:150px;margin-bottom:-30px;z-index:1}
+#welcome footer p{font-size:15px}
+#welcome footer a{color:inherit}
+.welcome-play.welcome-play{--btn-edge:var(--accent-edge);width:min(320px,100vw - 36px);min-height:64px;font-size:23px;border-radius:max(var(--btn-round),0px)}
+.s-graffiti .welcome-play{box-shadow:0 0 0 3px #15161c,2px 7px 0 3px #15161c}
+
+/* On a phone the Play button stays within reach at the bottom, on a fade of the page's colour. */
+@media(max-width:859px){
+ .hero-play{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;justify-items:center;padding:22px 18px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--page) 34%);pointer-events:none}
+ .hero-play .btn{pointer-events:auto}
+ #welcome main{padding-bottom:130px}
+ #welcome footer .btn{display:none}
+ #welcome footer .mover{margin-bottom:0}
+}
+@media(max-width:340px){.hero{--m:98px}.hero .guide .bubble{bottom:10%;font-size:14px;padding:7px 10px}}
+@media(max-height:700px) and (max-width:859px){.hero{--m:104px;gap:8px;padding-top:14px}.lede{font-size:18px}}
+@media(min-width:860px){
+ #welcome main{--pad:32px}
+ .hero{--m:150px;--s:min(46vw,100dvh - 215px,560px);grid-template-columns:1fr auto;align-items:center;gap:40px;min-height:min(100dvh,860px);padding:20px 0}
+ .hero-words{justify-items:start;gap:16px;text-align:left}
+ .hero h1.hero-title{--tile:min(82px,6.4vw)}
+ .lede{max-width:15em;font-size:clamp(24px,2.7vw,34px)}
+ .rule{display:block;font-size:18px}
+ .hero-play{margin-top:8px}
+ .guide .bubble{font-size:16px}
+ .plates{grid-template-columns:1fr 1fr;gap:26px 24px}
+ .welcome-cards{gap:16px}
+ #welcome h2{font-size:36px}
+ .looks p{font-size:18px}
+}
+/* Phones on their side. */
+@media(max-height:500px) and (min-width:600px){
+ .hero{--m:88px;--s:min(44vw,100dvh - 105px);grid-template-columns:1fr auto;align-items:center;gap:20px;min-height:100dvh;padding:8px 0}
+ .hero-words{justify-items:start;text-align:left}
+ .hero h1.hero-title{--tile:min(48px,6vw)}
+ .lede{font-size:20px}
+ .rule{display:none}
+ .hero-play{position:static;display:block;padding:0;background:none}
+ .welcome-play.welcome-play{width:260px;min-height:52px}
+ #welcome main{padding-bottom:30px}
+ #welcome footer .btn{display:flex}
+ .guide .bubble{font-size:13px;padding:6px 10px}
+}

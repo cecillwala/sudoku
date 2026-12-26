@@ -1,0 +1,25 @@
+/* Each sheet in moves/ has two rows of six pictures for each movement, in the order walk, hop, wave, tell. They are drawn
+   from the 3D character with the poses and times (`LOOPS`) in acting.ts. A sheet is only downloaded for the style in use. */
+:root,[data-style=bricks]{--moves:url(./moves/bricks.webp)}
+[data-style=wood]{--moves:url(./moves/wood.webp)}
+[data-style=candy]{--moves:url(./moves/candy.webp)}
+[data-style=paper]{--moves:url(./moves/paper.webp)}
+[data-style=arcade]{--moves:url(./moves/arcade.webp)}
+[data-style=ice]{--moves:url(./moves/ice.webp)}
+[data-style=stone]{--moves:url(./moves/stone.webp)}
+[data-style=neon]{--moves:url(./moves/neon.webp)}
+[data-style=graffiti]{--moves:url(./moves/graffiti.webp)}
+.mover{--size:170px;position:relative;display:block;width:var(--size);height:var(--size)}
+.mover::before{content:"";position:absolute;left:12%;right:14%;top:84%;height:11%;border-radius:50%;background:radial-gradient(closest-side,var(--mover-shade,#0009),#0000)}
+.mover::after{content:"";position:absolute;inset:0;background:var(--moves) 0 0/600% 800%;animation:mover-x calc(var(--loop)/2) steps(6) infinite,mover-y var(--loop) steps(2) infinite}
+@keyframes mover-x{from{background-position-x:0}to{background-position-x:120%}}
+@keyframes mover-y{from{background-position-y:calc(var(--row)*100%/7)}to{background-position-y:calc((var(--row) + 2)*100%/7)}}
+.mover.to-walk{--row:0;--loop:0.76s}
+.mover.to-hop{--row:2;--loop:0.72s}
+.mover.to-wave{--row:4;--loop:0.6s}
+.mover.to-tell{--row:6;--loop:1.32s}
+.mover.to-hop::before{animation:mover-shade var(--loop) infinite}
+@keyframes mover-shade{0%,66%,100%{transform:none;opacity:1}33%{transform:scale(.62);opacity:.45}}
+[data-style=neon] .mover{--mover-shade:#785affc0}
+[data-style=arcade] .mover::after{image-rendering:pixelated}
+@media(prefers-reduced-motion:reduce){.mover::after{animation:none!important;background-position-y:calc(var(--row)*100%/7)}.mover::before{animation:none!important}}

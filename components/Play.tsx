@@ -10,8 +10,11 @@ import type { LevelResult } from '@/lib/levels';
 import { finishLevel, openLevel, sendWaiting } from '@/lib/results';
 import type { Incoming } from '@/lib/social-store';
 
-/** The game, joined up with sign-in, the scoreboard, the daily puzzle and challenges. `incoming` is the challenge a link opened. */
-export default function Play({ incoming }: { incoming?: Incoming | 'gone' }) {
+/**
+ * The game, joined up with sign-in, the scoreboard, the daily puzzle and challenges. `incoming` is the challenge a link opened,
+ * and `begin` starts a new player's first level at once.
+ */
+export default function Play({ incoming, begin }: { incoming?: Incoming | 'gone'; begin?: boolean }) {
   const [me, setMe] = useState<Me | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
 
@@ -41,7 +44,7 @@ export default function Play({ incoming }: { incoming?: Incoming | 'gone' }) {
 
   const { tools, playToday, ...social } = useSocial({ me, incoming, onShowScores: () => setTab('today') });
   return (
-    <Game onLevelStart={(level, { resumed }) => openLevel(level, resumed)} onLevelComplete={onLevelComplete} {...social}>
+    <Game begin={begin} onLevelStart={(level, { resumed }) => openLevel(level, resumed)} onLevelComplete={onLevelComplete} {...social}>
       {(game) => (
         <>
           {tools(game.openExtra)}

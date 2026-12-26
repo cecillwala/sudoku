@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Waiting } from '@/components/Loader';
 import { PATH } from '@/lib/levels';
 import type { Duel, Rival } from '@/lib/scoreboard';
 import { count, ordinal, Tile } from './shared';
@@ -36,7 +37,7 @@ export default function RivalView({ id, name, you, unlocked, onPlay }: Props) {
     };
   }, [id]);
 
-  if (rival === 'loading') return <p className="message">Loading {name}’s levels</p>;
+  if (rival === 'loading') return <Waiting>{`Loading ${name}’s levels`}</Waiting>;
   if (rival === 'none') return <p className="message">{name} hasn’t finished any levels yet.</p>; // only daily puzzles
   if (rival === 'failed') return <p className="message">{name}’s levels can’t be reached right now.</p>;
 

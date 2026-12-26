@@ -1,0 +1,54 @@
+/* The loading screen, over the whole page. Nothing on it shows for the first 0.3 seconds, so a quick load is just quick. */
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;color:var(--page-ink);background:radial-gradient(90% 70% at 50% 45%,var(--wall-3),var(--page))}
+#loader.leaving{opacity:0;pointer-events:none;transition:opacity .4s}
+/* --m is Masu, --w the card with the tip and --lane the drop from the card's top to the ledge Masu walks on. */
+.loader-stage{--m:min(180px,42vw,27dvh);--w:min(420px,100vw - 36px);--card:116px;--lane:calc(var(--card) + var(--m)*.94);--far:calc(min(50vw,460px) + var(--m)*.5);width:min(100vw,920px);padding-top:var(--m);animation:loader-in .35s .3s backwards}
+@keyframes loader-in{from{opacity:0}}
+@media(min-width:920px){.loader-stage{-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000);mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000)}}
+.loader-wall .wall{position:absolute;inset:0;animation:loader-in .5s}
+.loader-stage{position:relative}
+.tip-card{position:relative;width:var(--w);height:var(--card);margin:0 auto calc(var(--m)*.94);padding:9px;border-radius:22px;background:var(--grain),var(--tray);box-shadow:inset 0 2px 0 #ffffff66,0 8px 0 var(--tray-edge),0 18px 26px #02101c40}
+.tips{position:relative;height:100%;margin:0;padding:0;list-style:none;border-radius:14px;background:var(--panel);color:var(--panel-ink);box-shadow:inset 0 3px 6px #0418284d}
+.tips li{position:absolute;inset:0;display:grid;place-items:center;padding:6px 16px;font-size:18px;line-height:1.35;text-align:center;text-wrap:balance;visibility:hidden;--all:calc(var(--tips)*7s);animation:tip var(--all) calc((var(--n) - var(--from,0) - var(--tips))*7s) infinite}
+/* One of twelve tips at a time: 8.333% is a twelfth. */
+@keyframes tip{0%{visibility:visible;opacity:0;transform:translateY(8px)}.35%{opacity:1;transform:none}8.1%{opacity:1;transform:none}8.333%{visibility:visible;opacity:0}8.334%,100%{visibility:hidden;opacity:0}}
+
+@media(min-width:860px) and (min-height:640px){.loader-stage{--m:min(230px,29dvh);--w:500px;--card:134px}.tips li{font-size:21px}}
+
+/* One round is 14 seconds, two tips long. Masu comes from the left and leaves on the right, then the other way round.
+   .along is the way across, .over is up and down, and one of its four movements shows at a time. */
+.along{position:absolute;z-index:1;left:50%;bottom:calc(100% - var(--m)*.11);width:var(--m);height:var(--m);margin-left:calc(var(--m)/-2);animation:along 14s linear infinite}
+.over{width:100%;height:100%;animation:over 14s infinite}
+.over .mover{--size:100%;position:absolute;inset:0;visibility:hidden}
+.over .to-walk{--loop:.5s;animation:on-walk 14s steps(1) infinite}
+.over .to-hop{--loop:.7s;animation:on-hop 14s steps(1) infinite}
+.over .to-tell{animation:on-tell 14s steps(1) infinite}
+.over .to-wave{animation:on-wave 14s steps(1) infinite}
+@keyframes along{0%{transform:translateX(calc(-1*var(--far)))}10%{transform:translateX(calc(var(--w)*-.27))}15%,40%{transform:none}45%{transform:translateX(calc(var(--w)*.27))}49.9%{transform:translateX(var(--far))}50%{transform:translateX(var(--far)) scaleX(-1)}60%{transform:translateX(calc(var(--w)*.27)) scaleX(-1)}65%{transform:scaleX(-1)}65.01%,89.99%{transform:none}90%{transform:scaleX(-1)}95%{transform:translateX(calc(var(--w)*-.27)) scaleX(-1)}100%{transform:translateX(calc(-1*var(--far))) scaleX(-1)}}
+@keyframes over{0%,10%,60%{transform:translateY(var(--lane));animation-timing-function:cubic-bezier(.2,.7,.4,1)}13%,63%{transform:translateY(calc(var(--m)*-.16));animation-timing-function:cubic-bezier(.5,0,.8,.5)}15%,40%,65%,90%{transform:none;animation-timing-function:cubic-bezier(.3,.6,.5,1)}41.5%,91.5%{transform:translateY(calc(var(--m)*-.14));animation-timing-function:cubic-bezier(.5,0,.8,.6)}45%,95%,100%{transform:translateY(var(--lane))}}
+@keyframes on-walk{0%{visibility:visible}10%{visibility:hidden}45%{visibility:visible}60%{visibility:hidden}95%,100%{visibility:visible}}
+@keyframes on-hop{0%{visibility:hidden}10%{visibility:visible}15%{visibility:hidden}40%{visibility:visible}45%{visibility:hidden}60%{visibility:visible}65%{visibility:hidden}90%{visibility:visible}95%,100%{visibility:hidden}}
+@keyframes on-tell{0%{visibility:hidden}15%{visibility:visible}40%,100%{visibility:hidden}}
+@keyframes on-wave{0%{visibility:hidden}65%{visibility:visible}90%,100%{visibility:hidden}}
+
+/* The ledge: a row of number bricks that ripples while the game loads. */
+.ledge{--tile:min(46px,9.6vw);display:flex;justify-content:center;gap:calc(var(--tile)*.08)}
+.ledge .c{flex:none;width:var(--tile);height:calc(var(--tile)*1.06);animation:ledge 1.4s calc(var(--n)*.09s) ease-in-out infinite}
+@keyframes ledge{0%,45%,100%{transform:none}20%{transform:translateY(12%)}}
+.late{margin:22px 0 0;text-align:center;font-size:15px;animation:late .4s 12s backwards}
+@keyframes late{from{opacity:0;visibility:hidden}}
+.late a{color:inherit}
+
+.waiting{display:flex;align-items:center;justify-content:center;gap:10px;min-height:120px;animation:loader-in .3s .3s backwards}
+.waiting .mover{--size:112px;flex:none}
+.waiting p{max-width:270px;color:var(--panel-soft)}
+.waiting b{display:block;margin-bottom:3px;font-weight:500;color:var(--panel-ink)}
+
+/* With less motion, Masu stands on the card and the tips just change. */
+@media(prefers-reduced-motion:reduce){
+ .along,.over,.over .mover,.ledge .c{animation:none!important}
+ .over .to-tell{visibility:visible}
+ .tips li{animation:tip-still var(--all) calc((var(--n) - var(--from,0) - var(--tips))*7s) steps(1) infinite!important;animation-duration:var(--all)!important;animation-iteration-count:infinite!important}
+ .late{animation:late .01s 12s backwards!important}
+}
+@keyframes tip-still{0%{visibility:visible}8.333%,100%{visibility:hidden}}

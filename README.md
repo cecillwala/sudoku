@@ -30,6 +30,14 @@ number of mistakes and hints come from the player's browser, so a determined che
 
 ## Where things are
 
+- `components/Front.tsx`: what the first page opens: the welcome page for new visitors, or straight into the game
+- `components/Landing.tsx` and `landing.css`: the welcome page. `/?welcome` always shows it, and the Levels window links to it
+- `components/Loader.tsx` and `loader.css`: the loading screen with Masu and a tip. It shows after 0.3 seconds of waiting and goes
+  as soon as `lib/loading.ts` hears that the game is up. `Waiting` is the small one for lists inside windows
+- `lib/arrival.ts`: the script that decides, before anything is drawn, what opens and in which art style
+- `lib/tips.ts`: Masu's tips. With a different number of them, change the percentages of `tip` in `loader.css` too
+- `components/Masu.tsx` and `components/mascot/moves/`: Masu walking, hopping, waving and explaining, as sheets of pictures
+  drawn from the 3D character. If its look changes, these need to be drawn again
 - `components/Game.tsx`: game state, input and layout
 - `components/Window.tsx` and `window.css`: the frame every window uses, with its title in number bricks
 - `components/Windows.tsx`: the new level, pause, win, out of lives, Levels and Styles windows
@@ -75,7 +83,7 @@ ends the level. A level earns one star for finishing, one for at most one mistak
 art style at once, and can keep one for every level.
 
 To add an art style, add it to `STYLES` in `lib/levels.ts`, its variables to `app/globals.css`, its
-picture to `components/Wall.tsx`, its instruments to `lib/sound.ts`, and the mascot's look to `components/mascot/looks.ts` and `stills.ts`.
+picture to `components/Wall.tsx`, its instruments to `lib/sound.ts`, and the mascot's look to `components/mascot/looks.ts`, `stills.ts` and `moves.css`.
 Each chapter has one level for each style, so also add puzzles to `PUZZLES` to keep the chapters full.
 That moves later levels to new numbers, which saved stars and scores go by.
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Waiting } from '@/components/Loader';
 import Window from '@/components/Window';
 import { STYLES, type LevelResult } from '@/lib/levels';
 import { clock } from '@/lib/race';
@@ -63,12 +64,12 @@ export function DailyRow({ today, solved, streak, onPlay, onMore }: DailyProps) 
 }
 
 type TodayProps = {
-  open: boolean; today: Today | null; solved: Finished | 'elsewhere' | null; streak: Streak; news: SentNews[];
+  open: boolean; today: Today | null; waiting: boolean; solved: Finished | 'elsewhere' | null; streak: Streak; news: SentNews[];
   onPlay: () => void; onClose: () => void; onShowScores: () => void;
 };
 
 /** The daily puzzle, the player's streak, and how friends are doing on the challenges they were sent. */
-export function TodayWindow({ open, today, solved, streak, news, onPlay, onClose, onShowScores }: TodayProps) {
+export function TodayWindow({ open, today, waiting, solved, streak, news, onPlay, onClose, onShowScores }: TodayProps) {
   return onPage(
     <Window
       id="daily" title="Daily" tone="lit" size="medium" open={open} onClose={onClose}
@@ -98,7 +99,7 @@ export function TodayWindow({ open, today, solved, streak, news, onPlay, onClose
                 {solved ? 'The next one opens in ' : 'It closes in '}<TimeLeft until={today.endsAt} />.
               </p>
             </>
-          ) : <p>Today’s puzzle can’t be reached right now. The levels still work.</p>}
+          ) : waiting ? <Waiting>Getting today’s puzzle</Waiting> : <p>Today’s puzzle can’t be reached right now. The levels still work.</p>}
           {news.length > 0 && (
             <>
               <h3>Your challenges</h3>

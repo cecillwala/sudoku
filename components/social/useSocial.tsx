@@ -30,6 +30,7 @@ const isRace = (race: Challenge | null, key: string | null): race is Challenge =
 /** The daily puzzle and friend challenges: everything Game needs to show them, for Play to pass on. */
 export function useSocial({ me, incoming, onShowScores }: Options) {
   const [today, setToday] = useState<Today | null>(null);
+  const [asked, setAsked] = useState(false); // whether the server has answered, or can't
   const [solved, setSolved] = useState(false);
   const [streak, setStreak] = useState<Streak>({ days: 0, best: 0, playedToday: false });
   const [race, setRaceState] = useState<Challenge | null>(null);
@@ -41,6 +42,7 @@ export function useSocial({ me, incoming, onShowScores }: Options) {
 
   const refresh = useCallback(async () => {
     const answer = await getToday();
+    setAsked(true);
     if (!answer.ok) return; // offline: the levels still work
     const { day } = answer.body, here = localStreak(day);
     // An account knows about days played on other devices too.
@@ -151,7 +153,7 @@ export function useSocial({ me, incoming, onShowScores }: Options) {
         </button>
         <Windows opener={opener} into={openExtra}>
           <TodayWindow
-            open={open === 'today'} today={today} solved={solved ? (today && dailyGame(today.day)) ?? 'elsewhere' : null} streak={streak} news={news}
+            open={open === 'today'} today={today} waiting={!asked} solved={solved ? (today && dailyGame(today.day)) ?? 'elsewhere' : null} streak={streak} news={news}
             onPlay={playToday} onClose={() => setOpen((now) => (now === 'today' ? null : now))}
             onShowScores={() => {
               setOpen(null);
