@@ -1,3 +1,4 @@
+import type { Saved } from '@/app/api/scores/route';
 import type { LevelResult } from './levels';
 
 /**
@@ -5,8 +6,7 @@ import type { LevelResult } from './levels';
  * A result waits in localStorage until the player is signed in and online.
  */
 type Run = { level: number; run: string };
-type Waiting = Omit<LevelResult, 'stars'> & Run;
-type Saved = { first: boolean; points: number; place: number };
+type Waiting = Pick<LevelResult, 'level' | 'seconds' | 'mistakes' | 'hints' | 'values'> & Run;
 
 const RUN_KEY = 'sudoku.run';
 const WAITING_KEY = 'sudoku.waiting';
@@ -62,12 +62,12 @@ async function submit(result: Waiting): Promise<Saved | 'refused' | null> {
 const isWaitingFor = (level: number) => (result: Waiting) => result.level === level;
 
 /** Saves a finished level. Returns null if the server didn't take it, in which case it may be waiting. */
-export async function finishLevel({ level, seconds, mistakes, values }: LevelResult): Promise<Saved | null> {
+export async function finishLevel({ level, seconds, mistakes, hints, values }: LevelResult): Promise<Saved | null> {
   const run = await current;
   if (run?.level !== level) return null;
   const waiting = load<Waiting[]>(WAITING_KEY) ?? [];
   // Only the first finish of a level counts, so a later one never replaces it.
-  const result = waiting.find(isWaitingFor(level)) ?? { level, seconds, mistakes, values, run: run.run };
+  const result = waiting.find(isWaitingFor(level)) ?? { level, seconds, mistakes, hints, values, run: run.run };
   if (!waiting.includes(result)) store(WAITING_KEY, [...waiting, result]);
   const saved = await submit(result);
   if (saved) forget(level);

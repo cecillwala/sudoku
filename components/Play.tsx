@@ -1,14 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Game from '@/components/Game';
-import Scoreboard, { ordinal, type Me } from '@/components/Scoreboard';
+import Scoreboard, { type Tab } from '@/components/Scoreboard';
+import type { Me } from '@/components/scores/Account';
+import WinScore from '@/components/scores/WinScore';
+import { useSocial } from '@/components/social/useSocial';
 import type { LevelResult } from '@/lib/levels';
 import { finishLevel, openLevel, sendWaiting } from '@/lib/results';
+import type { Incoming } from '@/lib/social-store';
 
-/** The game, joined up with sign-in and the scoreboard. */
-export default function Play() {
+/** The game, joined up with sign-in, the scoreboard, the daily puzzle and challenges. `incoming` is the challenge a link opened. */
+export default function Play({ incoming }: { incoming?: Incoming | 'gone' }) {
   const [me, setMe] = useState<Me | null>(null);
+  const [tab, setTab] = useState<Tab | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -21,21 +26,28 @@ export default function Play() {
       // Offline: the game still works, and results wait in this browser.
     }
   }, []);
-  useEffect(() => void refresh(), [refresh]);
+  useEffect(() => {
+    const back = new URLSearchParams(location.search).has('scores'); // back from signing in
+    // The game opens a window of its own at the start. Waiting for the player's details puts the scoreboard on top of it.
+    void refresh().then(() => back && setTab('overall'));
+  }, [refresh]);
 
-  async function onLevelComplete(result: LevelResult): Promise<string | null> {
+  async function onLevelComplete(result: LevelResult): Promise<ReactNode> {
     const saved = await finishLevel(result);
-    if (!saved) return me?.ready && !me.name ? 'Sign in from the scoreboard to put this on it.' : null;
-    const score = `${saved.points.toLocaleString('en')} points, ${ordinal(saved.place)} place`;
-    return saved.first ? score : `Your first finish counts: ${score}`;
+    if (saved) return <WinScore saved={saved} onOpen={() => setTab('overall')} />;
+    if (!me?.ready || me.name) return null;
+    return <button className="btn save-score" onClick={() => setTab('overall')}>Sign in to save this score</button>;
   }
 
+  const { tools, playToday, ...social } = useSocial({ me, incoming, onShowScores: () => setTab('today') });
   return (
-    <Game
-      onLevelStart={(level: number, options?: { resumed?: boolean }) => openLevel(level, !!options?.resumed)}
-      onLevelComplete={onLevelComplete}
-    >
-      <Scoreboard me={me} onChange={refresh} />
+    <Game onLevelStart={(level, { resumed }) => openLevel(level, resumed)} onLevelComplete={onLevelComplete} {...social}>
+      {(game) => (
+        <>
+          {tools(game.openExtra)}
+          <Scoreboard me={me} tab={tab} onTab={setTab} onChange={refresh} onPlayToday={playToday} {...game} />
+        </>
+      )}
     </Game>
   );
 }

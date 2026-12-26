@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
+import { createDailyTables } from './daily';
 import { createTables, getDb } from './db';
 
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, BETTER_AUTH_SECRET, BETTER_AUTH_URL, NODE_ENV } = process.env;
@@ -26,6 +27,7 @@ async function setUp() {
   // Creates whatever tables are missing, so a new database needs no separate step.
   await (await getMigrations(auth.options)).runMigrations();
   await createTables();
+  await createDailyTables();
   return auth;
 }
 

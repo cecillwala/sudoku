@@ -1,8 +1,11 @@
-import { Kysely, PGliteDialect, PostgresDialect } from 'kysely';
+import { Kysely, PGliteDialect, PostgresDialect, sql, type Generated } from 'kysely';
 import { Pool } from 'pg';
 
 /** One player's result on one level. The first finish is the one that counts, so there is never a second row. */
-type ScoreRow = { user_id: string; level: number; points: number; seconds: number; mistakes: number };
+type ScoreRow = {
+  user_id: string; level: number; points: number; seconds: number; mistakes: number; hints: number;
+  finished_at: Generated<Date | null>; // empty for scores from before this was kept
+};
 /** The name a player shows on the scoreboard, kept apart from the one on their sign-in account. */
 type PlayerRow = { user_id: string; name: string };
 export type Database = { score: ScoreRow; player: PlayerRow };
@@ -39,6 +42,10 @@ export async function createTables() {
     .addColumn('mistakes', 'integer', (c) => c.notNull())
     .addPrimaryKeyConstraint('score_pkey', ['user_id', 'level'])
     .execute();
+  // Columns added after the first scores were saved.
+  await sql`alter table score add column if not exists hints integer not null default 0`.execute(db);
+  await sql`alter table score add column if not exists finished_at timestamptz`.execute(db);
+  await sql`alter table score alter column finished_at set default now()`.execute(db);
   await db.schema
     .createTable('player')
     .ifNotExists()

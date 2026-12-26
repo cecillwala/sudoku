@@ -86,14 +86,21 @@ export const PATH: PathLevel[] = PUZZLES.map((given, i) => {
   };
 });
 
-/** What a finished level reports. `values` holds the 81 finished numbers. */
-export type LevelResult = { level: number; seconds: number; mistakes: number; stars: 1 | 2 | 3; values: number[] };
+/** One change to the board: the second it was made, the box from 0 to 80, and its new number, or 0 if it was emptied. */
+export type Move = [seconds: number, box: number, number: number];
+/** What a finished level reports. `values` holds the 81 finished numbers. `hints` and `moves` cover the winning try only. */
+export type LevelResult = {
+  level: number; seconds: number; mistakes: number; hints: number; stars: 1 | 2 | 3; values: number[]; moves: Move[];
+};
+/** A puzzle from outside the path, such as today's. `key` names its saved game, and `target` is in seconds. */
+export type ExtraPuzzle = { key: string; title: string; given: string; style: StyleId; target: number };
 
 /** Every mistake costs a life, and the level ends with the last one. So a finished level always has fewer mistakes than this. */
 export const LIVES = 3;
+/** Free hints for each puzzle. */
+export const HINTS = 3;
 export const MISTAKES_FOR_STAR = 1;
 /** One star for finishing, one for making at most one mistake, and one for beating the target time. */
-export function starsFor(level: number, seconds: number, mistakes: number): 1 | 2 | 3 {
-  const careful = mistakes <= MISTAKES_FOR_STAR, quick = seconds <= PATH[level - 1].target;
-  return (1 + Number(careful) + Number(quick)) as 1 | 2 | 3;
+export function starsFor(target: number, seconds: number, mistakes: number): 1 | 2 | 3 {
+  return (1 + Number(mistakes <= MISTAKES_FOR_STAR) + Number(seconds <= target)) as 1 | 2 | 3;
 }

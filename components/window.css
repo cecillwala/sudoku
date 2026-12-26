@@ -1,0 +1,102 @@
+/* The look shared by every window: a raised tray in the current art style, holding a panel. Its title is spelled in bricks. */
+.win{--wide:380px;--corner:22px;--tile:min(50px,(min(var(--wide),100vw - 24px) - 84px)/var(--letters));--btn-edge:color-mix(in srgb,var(--panel-key) 68%,#000)}
+.win.medium{--wide:540px}
+.win.large{--wide:760px}
+.win.win{width:min(var(--wide),100vw - 24px);max-width:none;max-height:calc(100dvh - 20px);margin:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;outline:0;color:var(--panel-ink)}
+.win[open]{display:flex;flex-direction:column;animation:win-in .5s cubic-bezier(.2,.9,.3,1) backwards}
+@keyframes win-in{0%{opacity:0;transform:translateY(-60px) scale(.9)}55%{opacity:1;transform:translateY(7px) scale(1.012)}to{transform:none}}
+.win::backdrop{background:radial-gradient(#0a142099,#0a1420e0);animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.win-frame{position:relative;display:flex;flex-direction:column;min-height:0;margin:calc(var(--tile)*.55) 0 10px;padding:calc(var(--tile)*.62) 10px 10px;border-radius:var(--corner);background:var(--grain),var(--tray);box-shadow:inset 0 2px 0 #ffffff66,0 9px 0 var(--tray-edge),0 30px 50px #02101c80}
+.win-panel{display:flex;flex-direction:column;min-height:0;border-radius:calc(var(--corner) - 8px);background:var(--panel);box-shadow:inset 0 3px 6px #0418284d,0 1px 0 #ffffff40}
+.win-body{min-height:0;padding:20px 18px 18px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--btn-edge) transparent}
+.win-foot{flex:none;padding:4px 18px 20px}
+.win p{margin:0;color:var(--panel-soft)}
+.win h3{margin:0;font-size:18px;font-weight:500}
+.win.s-candy{--corner:34px}
+.win.s-paper{--corner:8px}
+.win.s-arcade{--corner:8px}
+.win.s-arcade :is(.win-frame,.win-panel){border-radius:0}
+.win.s-stone{--corner:12px}
+.win.s-wood{--corner:16px}
+.win.s-neon .win-frame{box-shadow:inset 0 0 0 2px var(--tray-edge),0 0 34px -4px var(--tray-edge)}
+.win.s-neon .win-panel{box-shadow:none}
+.win.s-graffiti .win-frame{box-shadow:0 0 0 4px #15161c,4px 11px 0 4px #15161c}
+
+/* The title sits on the top edge. Each brick drops in, then lands with its style's own animation. */
+.win-title.win-title{position:relative;z-index:2;display:flex;justify-content:center;height:0;margin:0;font-size:inherit;pointer-events:none}
+.bricks{position:absolute;bottom:calc(var(--tile)*-.02);display:flex;gap:calc(var(--tile)*.34)}
+.bricks>span{display:flex}
+.c.loose{font-size:calc(var(--tile)*.6);font-family:var(--font)}
+.c.loose::before{display:none}
+.bricks .c{width:var(--tile);height:calc(var(--tile)*1.06);animation:drop .26s var(--d) cubic-bezier(.5,0,.8,.6) backwards;text-transform:uppercase}
+.bricks .c:nth-child(even){top:calc(var(--tile)*.07)}
+.bricks .c :is(.brick,.brick::after,.fx::before,.fx::after,.fx i){animation-delay:calc(var(--d) + .26s)!important}
+@keyframes drop{from{opacity:0;transform:translateY(-190%) rotate(-14deg)}}
+.win-x{position:absolute;z-index:3;top:-12px;right:-6px;display:grid;place-items:center;width:44px;height:44px;border-radius:min(var(--btn-round),22px);background:var(--key);color:var(--key-ink);box-shadow:inset 0 2px 0 #ffffff80,0 4px 0 var(--key-edge),0 7px 6px #04182840}
+.win-x:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff80,0 1px 0 var(--key-edge)}
+/* The mascot stands on the title. On a short screen it is the first thing to shrink, so the buttons stay in view. */
+.win-mascot{flex:0 99 min(270px,34dvh);min-height:88px;margin-bottom:calc(var(--tile)*-.3 - 4px);pointer-events:none;animation:masu-in .5s .15s cubic-bezier(.2,.9,.3,1.3) backwards}
+.win-mascot .masu{height:100%;translate:0 8%}
+@keyframes masu-in{from{opacity:0;transform:translateY(30%) scale(.7)}}
+/* On a wide screen it stands beside the window instead. */
+@media(min-aspect-ratio:1/1){.win-mascot{position:absolute;right:calc(100% - 22px);bottom:0;width:min(300px,(100vw - var(--wide))/2 + 14px)}.win-mascot .masu{height:auto;translate:none}}
+
+.btn{--edge:var(--btn-edge,color-mix(in srgb,var(--panel-key) 68%,#000));min-height:50px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:var(--btn-round);background:var(--panel-key);color:var(--panel-ink);text-align:center;box-shadow:inset 0 2px 0 #ffffff59,0 4px 0 var(--edge);transition:transform .12s,box-shadow .12s,filter .12s}
+.btn.main{--edge:color-mix(in srgb,var(--accent) 66%,#3a1c00);width:100%;min-height:58px;background:var(--accent);color:var(--accent-ink);font-size:19px;font-weight:500}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff59,0 1px 0 var(--edge)}
+.btn[aria-pressed=true]{--edge:color-mix(in srgb,var(--accent) 66%,#3a1c00);background:var(--accent);color:var(--accent-ink)}
+@media(hover:hover){.btn:hover{filter:brightness(1.06)}}
+.btn .i{flex:none}
+.btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:14px}
+.well{border-radius:14px;background:color-mix(in srgb,var(--panel-ink) 9%,var(--panel));box-shadow:inset 0 2px 5px color-mix(in srgb,var(--panel-ink) 26%,transparent)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;background:var(--panel-key);font-size:15px;box-shadow:inset 0 1px 0 #ffffff59,0 2px 0 var(--btn-edge)}
+.facts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0;padding:11px 0}
+.facts div{display:grid;justify-items:center;gap:3px;text-align:center}
+.facts div+div{border-left:1px solid color-mix(in srgb,var(--panel-ink) 16%,transparent)}
+.facts dt{font-size:14px;color:var(--panel-soft)}
+.facts dd{margin:0;display:flex;align-items:center;min-height:30px;font-size:23px;line-height:1;font-variant-numeric:tabular-nums}
+.hearts{display:inline-flex;gap:3px}
+.hearts svg{width:23px;height:23px;fill:#ff5a6e;stroke:var(--panel-ink);stroke-width:1.6;stroke-linejoin:round;overflow:visible}
+.hearts .gone{fill:none;opacity:.45}
+
+/* A star is a stack of flat ones, so it has a real edge when it turns. */
+.star3{position:relative;display:block;width:1em;height:1em;transform-style:preserve-3d}
+.star3 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:translateZ(calc((var(--n) - 3.5)*.034em))}
+.star3 .front{transform:translateZ(.119em)}
+.star3 .back{transform:rotateY(180deg) translateZ(.119em)}
+.star3 path{stroke-linejoin:round}
+.star3 .rim{fill:#ffc21a;stroke:#ffc21a;stroke-width:15}
+.star3 .edge{fill:#b96a00;stroke:#b96a00;stroke-width:15}
+.star3 .shine{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;opacity:.85}
+.star-hollow{display:block;width:1em;height:1em;overflow:visible}
+.star-hollow path{fill:color-mix(in srgb,var(--panel-ink) 24%,var(--panel));stroke:color-mix(in srgb,var(--panel-ink) 24%,var(--panel));stroke-width:15;stroke-linejoin:round}
+
+.win-stars{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:end;padding-top:14px}
+.win-stars>span:not(.rays){position:relative;display:grid;justify-items:center;gap:12px;text-align:center}
+.win-stars small{min-height:2.6em;font-size:15px;line-height:1.3;color:var(--panel-soft)}
+.spot{position:relative;display:block;width:1em;height:1em;font-size:min(104px,24vw);perspective:5em}
+.win-stars>span:nth-child(3) .spot{margin-bottom:.16em;font-size:min(122px,28vw)}
+.fly{position:absolute;inset:0;transform-style:preserve-3d;animation:star-fly .42s var(--at) cubic-bezier(.45,0,.9,.7) backwards,star-hit .4s var(--hit) ease-out}
+@keyframes star-fly{0%{opacity:0;transform:translate3d(0,-1.1em,2.4em) rotateY(-540deg) rotateZ(-30deg)}25%{opacity:1}to{transform:none}}
+@keyframes star-hit{0%{transform:scale(1)}22%{transform:scale(1.22,.8)}55%{transform:scale(.93,1.08)}to{transform:none}}
+.burst{position:absolute;inset:0;font-size:.42em}
+.burst i{position:absolute;left:50%;top:50%;width:.2em;height:.2em;margin:-.1em;--far:calc(1.7em + var(--r)*.6em);--end:.2;border-radius:50%;background:#ffd23f;opacity:0;box-shadow:0 0 .2em #ffb300;animation:throw .6s var(--hit) cubic-bezier(.1,.6,.4,1),vanish .6s var(--hit)}
+.halo{position:absolute;inset:-.42em;border-radius:50%;background:radial-gradient(closest-side,#ffe25c 18%,#ffc21a80 45%,#ffc21a00);opacity:0;animation:halo-hit .5s var(--hit) ease-out}
+@keyframes halo-hit{20%{opacity:1;transform:scale(1.15)}to{opacity:0;transform:scale(1.3)}}
+.got small{color:var(--panel-ink);animation:fade .3s var(--hit) backwards}
+.missed small{opacity:.85}
+/* When the last star is in, they all rock from side to side on the same beat, and glow on each hop. */
+.dancing .fly{animation:star-dance 1.2s ease-in-out infinite}
+@keyframes star-dance{0%,100%{transform:translateX(-.05em) rotateZ(-9deg) rotateY(-26deg)}25%{transform:translateY(-.15em) scale(1.05)}50%{transform:translateX(.05em) rotateZ(9deg) rotateY(26deg)}75%{transform:translateY(-.15em) scale(1.05)}}
+.dancing .halo{animation:halo 1.2s ease-in-out infinite}
+@keyframes halo{0%,50%,100%{opacity:.3;transform:scale(.88)}25%,75%{opacity:.85;transform:scale(1.06)}}
+.rays{position:absolute;inset:-52px -18px -8px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s}
+.rays::before{content:"";position:absolute;left:50%;top:50%;width:min(520px,118vw);aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#ffcf3a40 0 12deg,#ffcf3a00 12deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 25%,#0000);mask:radial-gradient(closest-side,#000 25%,#0000)}
+.dancing .rays{opacity:1}
+.dancing .rays::before{animation:turn-round 24s linear infinite}
+
+/* Small phones: less air, so that there is room for the mascot. */
+@media(max-height:640px) and (max-aspect-ratio:1/1){.win-body{padding-block:10px}.win .sub{margin-bottom:8px}.win .btn{min-height:44px}.win .btn.main{min-height:50px}.spot{font-size:60px}.win-stars>span:nth-child(3) .spot{font-size:70px}.win-stars small{min-height:0}}
+@media(max-width:400px){.rays{inset-inline:-12px}.win-stars{padding-bottom:6px}.win-body{padding:18px 12px 14px}.win-foot{padding:4px 12px 16px}.win-frame{padding-inline:7px;padding-bottom:7px}}
+@media(max-height:480px){.win-body{padding-block:12px 10px}.win-foot{padding-bottom:12px}.win-stars small{min-height:0}.spot{font-size:64px}.win-stars>span:nth-child(3) .spot{font-size:74px}.btns{margin-top:9px}}

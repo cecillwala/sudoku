@@ -1,8 +1,8 @@
 import type { StyleId } from './levels';
 
 /** Every sound is synthesised here, so there are no audio files to load. Each art style has its own instruments. */
-export type Sound = 'intro' | 'pick' | 'fit' | 'line' | 'wrong' | 'level' | 'lost';
-/** `digit` gives each number its own pitch. `lines` is how many rows, columns or boxes were finished at once. */
+export type Sound = 'intro' | 'pick' | 'fit' | 'line' | 'wrong' | 'level' | 'lost' | 'star' | 'stars' | 'hint';
+/** `digit` gives each number its own pitch, and says which star it is. `lines` is how many rows, columns or boxes were finished at once. */
 export type SoundOptions = { digit?: number; lines?: number };
 
 type Tone = {
@@ -393,6 +393,8 @@ function beat(t: Tools, start: number, hits: [at: number, drum: 'kick' | 'snare'
 }
 
 type Bus = { dry: AudioNode; echo: AudioNode; hiss: AudioBuffer };
+let live: { ctx: AudioContext; volume: GainNode } | undefined; // what the player hears
+let volume = 1;
 const buses = new WeakMap<BaseAudioContext, Map<StyleId, Bus>>();
 
 /** A style's output: a limiter so overlapping sounds never crackle, plus that style's reverb. */
@@ -404,7 +406,7 @@ function busFor(ctx: BaseAudioContext, style: StyleId): Bus {
   const limiter = ctx.createDynamicsCompressor(), dry = ctx.createGain(), echo = ctx.createGain(), out = ctx.createGain();
   limiter.threshold.value = -12;
   out.gain.value = KITS[style].loud;
-  limiter.connect(out).connect(ctx.destination);
+  limiter.connect(out).connect(ctx === live?.ctx ? live.volume : ctx.destination);
   dry.connect(limiter);
 
   const [length, fade, low] = KITS[style].room;
@@ -502,6 +504,23 @@ export function schedule(ctx: BaseAudioContext, style: StyleId, sound: Sound, { 
     case 'wrong': // two soft notes that sag
       kit.wrong(tools);
       break;
+    case 'star': // each star rings higher than the last
+      kit.land(tools, 0, note(digit * 2), 0.6, 2);
+      ring(0.02, digit * 2 + 1, 1.2, 0.2);
+      ring(0.09, digit * 2 + 3, 1.1, 0.13);
+      sprinkle(0.05, 0.45, 9, 0.04);
+      break;
+    case 'stars': { // a chord, then a beat for each bounce of the stars
+      const steps = chord.length ? chord : [0, 2, 4]; // wood and graffiti have no chord of their own
+      steps.forEach((step, i) => ring(i * 0.05, step, 1.8, 0.15));
+      for (let i = 0; i < lines * 2; i++) ring(0.3 + i * 0.6, steps[i % steps.length] + 5, 0.7, 0.07);
+      sprinkle(0.1, 1.6, 10 + lines * 6, 0.04);
+      break;
+    }
+    case 'hint':
+      ring(0, 4, 0.9, 0.14);
+      ring(0.13, 7, 1.2, 0.14);
+      break;
     case 'lost': // the opening of the fanfare, walking back down
       fanfare.slice(0, 4).reverse().forEach((step, i) => ring(i * 0.2, step, 1.2, 0.15));
       break;
@@ -521,13 +540,14 @@ export function schedule(ctx: BaseAudioContext, style: StyleId, sound: Sound, { 
   }
 }
 
-let ctx: AudioContext | undefined;
-let muted = false;
 let style: StyleId = 'bricks';
 
-export const setMuted = (value: boolean) => {
-  muted = value;
+/** From 0, which is silent, to 1. Sounds that are already ringing change too. */
+export const setVolume = (value: number) => {
+  volume = value;
+  live?.volume.gain.setTargetAtTime(loudness(), live.ctx.currentTime, 0.02);
 };
+const loudness = () => volume ** 2; // ears hear this as an even slide
 
 /** Every sound after this uses the instruments of `next`. */
 export const setSoundStyle = (next: StyleId) => {
@@ -535,10 +555,10 @@ export const setSoundStyle = (next: StyleId) => {
 };
 
 export function play(sound: Sound, options?: SoundOptions) {
-  if (!ctx || muted) return;
-  const live = ctx, kit = style;
-  if (live.state === 'running') schedule(live, kit, sound, options);
-  else live.resume().then(() => !muted && schedule(live, kit, sound, options), () => {});
+  if (!live || !volume) return;
+  const { ctx } = live, kit = style;
+  if (ctx.state === 'running') schedule(ctx, kit, sound, options);
+  else ctx.resume().then(() => volume && schedule(ctx, kit, sound, options), () => {});
 }
 
 /**
@@ -547,24 +567,27 @@ export function play(sound: Sound, options?: SoundOptions) {
  */
 export function startSound() {
   if (!('AudioContext' in window)) return () => {};
-  const live = (ctx = new AudioContext());
-  const wake = () => void live.resume().catch(() => {});
+  const ctx = new AudioContext(), output = ctx.createGain();
+  output.gain.value = loudness();
+  output.connect(ctx.destination);
+  live = { ctx, volume: output };
+  const wake = () => void ctx.resume().catch(() => {});
   const events = ['pointerdown', 'pointerup', 'keydown'] as const;
   const stop = () => {
-    live.onstatechange = null;
+    ctx.onstatechange = null;
     events.forEach((e) => removeEventListener(e, wake, true));
   };
   const intro = () => {
-    if (live.state !== 'running') return;
+    if (ctx.state !== 'running') return;
     stop();
     play('intro');
   };
   events.forEach((e) => addEventListener(e, wake, true));
-  live.onstatechange = intro;
+  ctx.onstatechange = intro;
   intro();
   return () => {
     stop();
-    if (ctx === live) ctx = undefined;
-    void live.close();
+    if (live?.ctx === ctx) live = undefined;
+    void ctx.close();
   };
 }

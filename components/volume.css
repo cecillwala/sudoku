@@ -1,0 +1,28 @@
+/* The volume bar: a sunken groove that fills with the accent colour, and a raised knob in the current art style. */
+.volume{--knob:30px;display:flex;align-items:center;gap:10px;color:var(--panel-ink)}
+.volume-mute{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--btn-round);background:var(--panel-key);color:inherit;box-shadow:inset 0 2px 0 #ffffff59,0 4px 0 color-mix(in srgb,var(--panel-key) 68%,#000)}
+.volume-mute:active{transform:translateY(3px)}
+.volume output{flex:none;width:2.9em;text-align:right;font-size:15px;font-variant-numeric:tabular-nums;color:var(--panel-soft)}
+.volume input{flex:1;min-width:0;height:44px;margin:0;appearance:none;background:none;cursor:pointer;touch-action:none;--fill:calc(var(--knob)/2 + (100% - var(--knob))*var(--v))}
+.volume input::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--accent) var(--fill),color-mix(in srgb,var(--panel-ink) 16%,var(--panel)) 0);box-shadow:inset 0 2px 4px color-mix(in srgb,var(--panel-ink) 34%,transparent)}
+.volume input::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--accent) var(--fill),color-mix(in srgb,var(--panel-ink) 16%,var(--panel)) 0);box-shadow:inset 0 2px 4px color-mix(in srgb,var(--panel-ink) 34%,transparent)}
+.volume input::-webkit-slider-thumb{appearance:none;width:var(--knob);height:var(--knob);margin-top:-8px;border:0;border-radius:min(var(--btn-round),15px);background:var(--key);box-shadow:inset 0 2px 0 #ffffff80,0 0 0 2px var(--key-edge),0 4px 0 1px var(--key-edge),0 6px 7px #04182859}
+.volume input::-moz-range-thumb{width:var(--knob);height:var(--knob);border:0;border-radius:min(var(--btn-round),15px);background:var(--key);box-shadow:inset 0 2px 0 #ffffff80,0 0 0 2px var(--key-edge),0 4px 0 1px var(--key-edge),0 6px 7px #04182859}
+.volume input:active{cursor:grabbing}
+.volume input:focus-visible{outline:3px solid var(--accent);outline-offset:0;border-radius:12px}
+.s-arcade .volume input::-webkit-slider-runnable-track{border-radius:0}
+.s-arcade .volume input::-moz-range-track{border-radius:0}
+
+/* Under the header's sound button. */
+#volume{position:fixed;inset:auto;margin:0;width:min(300px,100vw - 20px);padding:14px;border:0;border-radius:20px;background:var(--panel);color:var(--panel-ink);box-shadow:inset 0 0 0 5px var(--tray-edge),0 10px 28px #02101c80;overflow:visible}
+#volume:popover-open{animation:volume-in .25s cubic-bezier(.2,.9,.3,1.1)}
+.s-arcade #volume{border-radius:0}
+.s-paper #volume{border-radius:6px}
+@keyframes volume-in{from{opacity:0;transform:translateY(-10px) scale(.96)}}
+@supports not selector(:popover-open){#volume{display:none}}
+
+/* In the pause window. */
+.win .volume{margin-top:16px}
+/* Short screens: the volume bar and the mascot fit without scrolling. */
+@media(max-height:620px){#paused .bar small{display:none}#paused .facts{margin-top:10px;padding:6px 0}#paused .volume{margin-top:8px}}
+@media(max-height:480px){#paused .facts{display:none}}

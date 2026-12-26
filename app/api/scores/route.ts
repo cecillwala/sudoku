@@ -2,8 +2,15 @@ import type { NextRequest } from 'next/server';
 import { getAuth, getUser, signInReady } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { pointsFor } from '@/lib/points';
-import { checkResult, isLevel } from '@/lib/runs';
-import { getBoard, getName } from '@/lib/scoreboard';
+import { checkLevel, isLevel } from '@/lib/runs';
+import { getBoard, getName, getPlace } from '@/lib/scoreboard';
+
+/** What a finish did. `was` and `overall` are the places on the board for all levels, before and after. */
+export type Saved = {
+  first: boolean; points: number; place: number;
+  was: number | null; overall: number;
+  next: { name: string; points: number } | null; // who is just above, and how many points ahead
+};
 
 /** The scoreboard for one ?level=, or for all levels together. */
 export async function GET(request: NextRequest) {
@@ -20,17 +27,26 @@ export async function GET(request: NextRequest) {
 export async function POST(request: Request) {
   const user = await getUser(request);
   if (!user) return Response.json({ error: 'Sign in first.' }, { status: 401 });
-  const result = checkResult(await request.json().catch(() => null));
+  const result = checkLevel(await request.json().catch(() => null));
   if (!result) return Response.json({ error: 'This result could not be checked.' }, { status: 422 });
 
-  const { level, seconds, mistakes } = result;
+  const { level, seconds, mistakes, hints } = result;
   await getName(user); // the scoreboard only lists players with a name
-  const saved = await getDb()
+  const was = await getPlace(null, user.id);
+  const added = await getDb()
     .insertInto('score')
-    .values({ user_id: user.id, level, points: pointsFor(level, seconds, mistakes), seconds, mistakes })
+    .values({ user_id: user.id, level, points: pointsFor(level, seconds, mistakes, hints), seconds, mistakes, hints })
     .onConflict((c) => c.doNothing())
     .returning('level')
     .executeTakeFirst();
+
   const you = (await getBoard(level, user.id)).find((row) => row.you)!;
-  return Response.json({ first: !!saved, points: you.points, place: you.place });
+  const all = await getBoard(null, user.id);
+  const at = all.findIndex((row) => row.you);
+  const above = all.slice(0, at).findLast((row) => row.place < all[at].place);
+  const saved: Saved = {
+    first: !!added, points: you.points, place: you.place, was, overall: all[at].place,
+    next: above ? { name: above.name, points: above.points - all[at].points } : null,
+  };
+  return Response.json(saved);
 }
