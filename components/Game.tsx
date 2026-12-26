@@ -6,6 +6,7 @@ import {
 } from 'react';
 import './fonts';
 import Bits from './Bits';
+import Interlude, { SCENE_EVERY } from './Interlude';
 import Mascot, { warmMascot } from './Mascot';
 import { VolumeBar, VolumeButton, useVolume } from './Volume';
 import Wall from './Wall';
@@ -149,6 +150,7 @@ export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, w
   const [started, setStarted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<'intro' | 'paused' | 'menu' | 'styles' | 'won' | 'lost' | null>(null);
+  const [scene, setScene] = useState<number | null>(null); // the level that Masu is hopping to
   const [best, setBest] = useState<Record<string, number>>({});
   const [progress, setProgress] = useState<Progress>({});
   const [styleChoice, setStyleChoice] = useState<StyleId | null>(null); // null follows the level
@@ -320,12 +322,15 @@ export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, w
     return () => clearTimeout(timer);
   }, [activity, idle, values]);
 
-  function startLevel(level: number) {
+  function startLevel(level: number, withScene = false) {
     if (busy || level > open) return;
     setSoundStyle(styleChoice ?? PATH[level - 1].style); // the new level's fanfare uses its own instruments
     play('level');
     begin(newLevel(level));
-    setDialog('intro');
+    if (withScene) {
+      setDialog(null);
+      setScene(level);
+    } else setDialog('intro');
   }
 
   function pickStyle(next: StyleId | null) {
@@ -827,7 +832,7 @@ export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, w
           )}
           {children && (
             <div id="extra">
-              {typeof children === 'function' ? children({ level: level ?? null, unlocked: open, openLevel: startLevel, openExtra }) : children}
+              {typeof children === 'function' ? children({ level: level ?? null, unlocked: open, openLevel: (next) => startLevel(next), openExtra }) : children}
             </div>
           )}
         </header>
@@ -901,6 +906,18 @@ export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, w
       <div className="sr" aria-live="polite">{status}</div>
 
       {party && <Confetti />}
+      {solved && level && level < PATH.length && level % SCENE_EVERY === 0 && (
+        <span className="mover-ahead" data-style={styleChoice ?? PATH[level].style} aria-hidden="true" />
+      )}
+      {scene && (
+        <Interlude
+          level={scene} style={style} fixed={styleChoice}
+          onDone={() => {
+            setScene(null);
+            setDialog('intro');
+          }}
+        />
+      )}
 
       <IntroWindow
         open={dialog === 'intro'} onClose={close('intro')} title={heading} style={style} first={level === 1 && !progress[1]}
@@ -916,7 +933,7 @@ export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, w
       <LevelsWindow
         open={dialog === 'menu'} onClose={close('menu')} level={level} free={level || game?.x ? null : game?.l ?? null} unlocked={open}
         progress={progress} best={best} top={menuTop} back={game?.x ? { label: backLabel, onClick: backToPath } : null}
-        onLevel={startLevel} onFree={start}
+        onLevel={(next) => startLevel(next)} onFree={start}
       />
       <StylesWindow open={dialog === 'styles'} onClose={close('styles')} style={style} fixed={!!styleChoice} onPick={pickStyle} />
       <LostWindow
@@ -930,7 +947,7 @@ export default function Game({ onLevelStart, onLevelComplete, onExtraComplete, w
         next={
           game?.x ? { label: backLabel, onClick: backToPath }
             : level === PATH.length ? { label: 'That was the last level!', onClick: () => setDialog('menu') }
-              : level ? { label: 'Next level', number: level + 1, style: PATH[level].style, onClick: () => startLevel(level + 1) }
+              : level ? { label: 'Next level', number: level + 1, style: PATH[level].style, onClick: () => startLevel(level + 1, level % SCENE_EVERY === 0 && !wantsCalm()) }
                 : { label: nextLevel === game?.l ? `Play ${LEVELS[nextLevel].name} again` : `Next: ${LEVELS[nextLevel].name}`, onClick: () => start(nextLevel) }
         }
         back={{ label: 'All levels', onClick: () => setDialog('menu') }}

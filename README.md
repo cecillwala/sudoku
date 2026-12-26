@@ -34,6 +34,8 @@ number of mistakes and hints come from the player's browser, so a determined che
 - `components/Landing.tsx` and `landing.css`: the welcome page. `/?welcome` always shows it, and the Levels window links to it
 - `components/Loader.tsx` and `loader.css`: the loading screen with Masu and a tip. It shows after 0.3 seconds of waiting and goes
   as soon as `lib/loading.ts` hears that the game is up. `Waiting` is the small one for lists inside windows
+- `components/Interlude.tsx` and `interlude.css`: the short scene with Masu and a tip after every third level (`SCENE_EVERY`).
+  Any tap or key skips it, and players who ask for less motion never get it
 - `lib/arrival.ts`: the script that decides, before anything is drawn, what opens and in which art style
 - `lib/tips.ts`: Masu's tips. With a different number of them, change the percentages of `tip` in `loader.css` too
 - `components/Masu.tsx` and `components/mascot/moves/`: Masu walking, hopping, waving and explaining, as sheets of pictures
